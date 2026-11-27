@@ -41,6 +41,11 @@ export default defineNuxtConfig({
     '/faq': { redirect: '/spravochnik/faq' },
     '/modeli': { redirect: '/spravochnik/modeli' },
   },
+  vite: {
+    server: {
+      allowedHosts: true
+    }
+  },
   css: ['~/assets/css/main.css', '~/assets/css/custom.css'],
   icon: {
     provider: 'server',

@@ -27,7 +27,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Суммарное расчетное количество чанков на основе секций концептов по стандарту OKF v0.2",
       "fieldConfig": {
         "defaults": {
@@ -50,7 +50,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_rag_chunks_total)",
           "refId": "A"
         }
@@ -59,7 +59,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Расчетный объем токенов для первичной векторизации и батчевого эмбеддинга",
       "fieldConfig": {
         "defaults": {
@@ -83,7 +83,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_rag_tokens_estimated)",
           "refId": "A"
         }
@@ -92,7 +92,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Оценка RAM/VRAM для хранения векторов размерности 1536 float32 (text-embedding-3-small)",
       "fieldConfig": {
         "defaults": {
@@ -116,7 +116,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_rag_vector_storage_bytes{dimensions=\"1536\"})",
           "refId": "A"
         }
@@ -125,7 +125,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Оценка RAM/VRAM для хранения векторов размерности 3072 float32 (text-embedding-3-large)",
       "fieldConfig": {
         "defaults": {
@@ -149,7 +149,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_rag_vector_storage_bytes{dimensions=\"3072\"})",
           "refId": "A"
         }
@@ -165,7 +165,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Нативный индекс Nuxt Content v3 / Docus на основе SQLite AST",
       "fieldConfig": {
         "defaults": {
@@ -190,7 +190,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_rag_index_status{engine=\"ast_content_index\"})",
           "refId": "A"
         }
@@ -199,7 +199,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Граф обратных ссылок и перекрестной навигации между концептами",
       "fieldConfig": {
         "defaults": {
@@ -224,7 +224,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_rag_index_status{engine=\"knowledge_graph_backlinks\"})",
           "refId": "A"
         }
@@ -233,7 +233,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Полнотекстовый и скоупинговый доступ ИИ-агентов к страницам по Model Context Protocol",
       "fieldConfig": {
         "defaults": {
@@ -258,7 +258,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_rag_index_status{engine=\"mcp_agent_retriever\"})",
           "refId": "A"
         }
@@ -267,7 +267,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Векторное хранилище эмбеддингов (Qdrant / Milvus / pgvector)",
       "fieldConfig": {
         "defaults": {
@@ -292,7 +292,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_rag_index_status{engine=\"vector_embeddings_db\"})",
           "refId": "A"
         }
@@ -308,7 +308,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Объем чанков в каждом пространстве базы знаний",
       "fieldConfig": {
         "defaults": {
@@ -334,7 +334,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_rag_space_chunks)",
           "legendFormat": "{{space}}",
           "refId": "A"
@@ -344,7 +344,7 @@
       "type": "bargauge"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Оценка объема токенов для эмбеддингов в каждом пространстве",
       "fieldConfig": {
         "defaults": {
@@ -371,7 +371,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_rag_space_tokens)",
           "legendFormat": "{{space}}",
           "refId": "A"
@@ -388,7 +388,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Сводная таблица параметров индексации и объема токенов",
       "fieldConfig": {
         "defaults": {
@@ -445,21 +445,21 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_space_documents_total)",
           "format": "table",
           "instant": true,
           "refId": "A"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_rag_space_chunks)",
           "format": "table",
           "instant": true,
           "refId": "B"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_rag_space_tokens)",
           "format": "table",
           "instant": true,
@@ -495,7 +495,7 @@
       "type": "table"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Обращения к знаниям через Ассистент, Поиск и MCP",
       "fieldConfig": {
         "defaults": {
@@ -538,7 +538,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (channel) (kb_rag_retrieval_requests_total)",
           "legendFormat": "{{channel}}",
           "refId": "A"

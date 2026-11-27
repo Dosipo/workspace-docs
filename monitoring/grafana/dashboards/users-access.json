@@ -38,7 +38,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Общее число зарегистрированных учетных записей сотрудников и подрядчиков",
       "fieldConfig": {
         "defaults": {
@@ -61,7 +61,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_user_total)",
           "refId": "A"
         }
@@ -70,7 +70,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Количество организационных подразделений и служб с доступом к базе знаний",
       "fieldConfig": {
         "defaults": {
@@ -93,7 +93,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_user_departments_total)",
           "refId": "A"
         }
@@ -102,7 +102,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Количество ИИ-агентов с сервисными учетными записями MCP",
       "fieldConfig": {
         "defaults": {
@@ -125,7 +125,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_user_agents_total)",
           "refId": "A"
         }
@@ -134,7 +134,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Попытки доступа к разделам с ограниченными правами (HTTP 403 Forbidden)",
       "fieldConfig": {
         "defaults": {
@@ -164,7 +164,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_security_access_denied_total)",
           "refId": "A"
         }
@@ -180,7 +180,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Реестр сотрудников и количество доступных пространств базы знаний",
       "fieldConfig": {
         "defaults": {
@@ -239,7 +239,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "kb_user_accessible_spaces",
           "format": "table",
           "instant": true,
@@ -287,7 +287,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Количество сотрудников, имеющих допуск к каждому пространству",
       "fieldConfig": {
         "defaults": {
@@ -313,7 +313,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_space_authorized_users_total)",
           "legendFormat": "{{space}}",
           "refId": "A"
@@ -323,7 +323,7 @@
       "type": "bargauge"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Пространства с классом защиты restricted (Сметы, Договоры, Строительство ГОК)",
       "fieldConfig": {
         "defaults": {
@@ -371,7 +371,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "kb_space_authorized_users_total{access_class=\"restricted\"}",
           "format": "table",
           "instant": true,
@@ -415,7 +415,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Количество зафиксированных действий сотрудников и агентов в журнале аудита",
       "fieldConfig": {
         "defaults": {
@@ -441,7 +441,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (user) (kb_audit_by_user_total)",
           "legendFormat": "{{user}}",
           "refId": "A"
@@ -451,7 +451,7 @@
       "type": "bargauge"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Распределение типов операций аудита: копирование, экспорт, запросы ассистента, MCP и отказы в доступе",
       "fieldConfig": {
         "defaults": {
@@ -478,7 +478,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (action) (kb_audit_events_total)",
           "legendFormat": "{{action}}",
           "refId": "A"

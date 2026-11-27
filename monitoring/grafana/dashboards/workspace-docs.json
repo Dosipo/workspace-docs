@@ -38,7 +38,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Общий объем задокументированных концептов, стандартов и регламентов",
       "fieldConfig": {
         "defaults": {
@@ -61,7 +61,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_documents_total)",
           "refId": "A"
         }
@@ -70,7 +70,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Доля документов, содержащих валидированные первоисточники (sources)",
       "fieldConfig": {
         "defaults": {
@@ -103,7 +103,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_okf_sources_ratio)",
           "refId": "A"
         }
@@ -112,7 +112,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Доля статей с зафиксированным авторством и участниками (created_by / contributors)",
       "fieldConfig": {
         "defaults": {
@@ -145,7 +145,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_okf_authors_ratio)",
           "refId": "A"
         }
@@ -154,7 +154,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Суммарное число перекрестных ссылок и бэклинков между статьями",
       "fieldConfig": {
         "defaults": {
@@ -177,7 +177,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "max(kb_graph_edges_total)",
           "refId": "A"
         }
@@ -193,7 +193,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Рейтинг пространств по полноте первоисточников OKF v0.2",
       "fieldConfig": {
         "defaults": {
@@ -229,7 +229,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_space_okf_sources_ratio)",
           "legendFormat": "{{space}}",
           "refId": "A"
@@ -239,7 +239,7 @@
       "type": "bargauge"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Рейтинг пространств по заполненности авторов и участников",
       "fieldConfig": {
         "defaults": {
@@ -275,7 +275,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_space_okf_authors_ratio)",
           "legendFormat": "{{space}}",
           "refId": "A"
@@ -285,7 +285,7 @@
       "type": "bargauge"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Сводная таблица объемов и метрик соответствия стандарту OKF v0.2",
       "fieldConfig": {
         "defaults": {
@@ -298,20 +298,20 @@
           {
             "matcher": { "id": "byName", "options": "Пространство" },
             "properties": [
-              { "id": "custom.width", "value": 170 }
+              { "id": "custom.width", "value": 135 }
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "Документов" },
+            "matcher": { "id": "byName", "options": "Документы" },
             "properties": [
-              { "id": "custom.width", "value": 110 },
+              { "id": "custom.width", "value": 95 },
               { "id": "custom.align", "value": "center" }
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "Источники OKF" },
+            "matcher": { "id": "byName", "options": "Источники" },
             "properties": [
-              { "id": "custom.width", "value": 180 },
+              { "id": "custom.width", "value": 135 },
               { "id": "unit", "value": "percentunit" },
               { "id": "custom.cellOptions", "value": { "mode": "gradient", "type": "gauge" } },
               { "id": "min", "value": 0 },
@@ -330,9 +330,9 @@
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "Авторство OKF" },
+            "matcher": { "id": "byName", "options": "Авторство" },
             "properties": [
-              { "id": "custom.width", "value": 180 },
+              { "id": "custom.width", "value": 135 },
               { "id": "unit", "value": "percentunit" },
               { "id": "custom.cellOptions", "value": { "mode": "gradient", "type": "gauge" } },
               { "id": "min", "value": 0 },
@@ -363,21 +363,21 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_space_documents_total)",
           "format": "table",
           "instant": true,
           "refId": "A"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_space_okf_sources_ratio)",
           "format": "table",
           "instant": true,
           "refId": "B"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_space_okf_authors_ratio)",
           "format": "table",
           "instant": true,
@@ -387,8 +387,11 @@
       "title": "Сводная матрица пространств",
       "transformations": [
         {
-          "id": "seriesToColumns",
-          "options": { "byField": "space" }
+          "id": "joinByField",
+          "options": {
+            "byField": "space",
+            "mode": "outer"
+          }
         },
         {
           "id": "organize",
@@ -397,14 +400,17 @@
               "Time": true,
               "Time 1": true,
               "Time 2": true,
+              "Time #A": true,
+              "Time #B": true,
+              "Time #C": true,
               "__name__": true,
               "__name__ 1": true,
               "__name__ 2": true
             },
             "renameByName": {
-              "Value #A": "Документов",
-              "Value #B": "Источники OKF",
-              "Value #C": "Авторство OKF",
+              "Value #A": "Документы",
+              "Value #B": "Источники",
+              "Value #C": "Авторство",
               "space": "Пространство"
             }
           }
@@ -413,7 +419,7 @@
       "type": "table"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Доля документов по пространствам",
       "fieldConfig": {
         "defaults": {
@@ -435,7 +441,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (space) (kb_space_documents_total)",
           "legendFormat": "{{space}}",
           "refId": "A"
@@ -452,7 +458,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "События взаимодействия с материалами базы знаний",
       "fieldConfig": {
         "defaults": {
@@ -491,7 +497,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by (action) (kb_audit_events_total)",
           "legendFormat": "{{action}}",
           "refId": "A"
@@ -501,7 +507,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Статьи с наибольшим числом обращений и выгрузок",
       "fieldConfig": {
         "defaults": {
@@ -542,7 +548,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "kb_audit_interactions_by_path",
           "format": "table",
           "instant": true,
@@ -569,7 +575,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Текущий хэш коммита и ветка развертывания",
       "fieldConfig": {
         "defaults": {
@@ -592,7 +598,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "kb_gitops_commit_info",
           "legendFormat": "{{branch}} @ {{commit}} ({{author}})",
           "refId": "A"
@@ -602,7 +608,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Состояние синхронизации локальной копии с Git-репозиторием",
       "fieldConfig": {
         "defaults": {
@@ -631,7 +637,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "kb_gitops_sync_state > 0",
           "legendFormat": "Статус: {{state}}",
           "refId": "A"
@@ -641,7 +647,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "description": "Количество незакоммиченных и модифицированных файлов (дрифт конфигурации)",
       "fieldConfig": {
         "defaults": {
@@ -671,7 +677,7 @@
       "pluginVersion": "11.2.0",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "kb_gitops_uncommitted_files_count",
           "refId": "A"
         }
@@ -691,5 +697,5 @@
   "timezone": "browser",
   "title": "База знаний: Обзор, аудит и здоровье OKF",
   "uid": "kb-workspace-docs",
-  "version": 3
+  "version": 6
 }
