@@ -1,5 +1,24 @@
+import { fileURLToPath } from 'node:url'
+
 export default defineNuxtConfig({
   extends: ['docus'],
+  runtimeConfig: {
+    // Keycloak server-side secrets
+    keycloak: {
+      issuer: process.env.KEYCLOAK_ISSUER || '',
+      clientId: process.env.KEYCLOAK_CLIENT_ID || 'workspace-docs',
+      clientSecret: process.env.KEYCLOAK_CLIENT_SECRET || '',
+      realm: process.env.KEYCLOAK_REALM || 'master',
+    },
+    public: {
+      keycloak: {
+        enabled: Boolean(process.env.NUXT_PUBLIC_KEYCLOAK_URL || process.env.KEYCLOAK_ISSUER),
+        url: process.env.NUXT_PUBLIC_KEYCLOAK_URL || '',
+        realm: process.env.NUXT_PUBLIC_KEYCLOAK_REALM || 'master',
+        clientId: process.env.NUXT_PUBLIC_KEYCLOAK_CLIENT_ID || 'workspace-docs',
+      }
+    }
+  },
   routeRules: {
     // Начало работы
     '/introduction': { redirect: '/nachalo-raboty/introduction' },
@@ -37,6 +56,20 @@ export default defineNuxtConfig({
       ]
     }
   },
+  // Public Sans (Nuxt UI default) is served by Google; other providers only add
+  // network lookups that time out behind restricted networks and stall SSR in dev.
+  fonts: {
+    providers: {
+      bunny: false,
+      fontshare: false,
+      fontsource: false,
+      adobe: false,
+      npm: false
+    }
+  },
+  experimental: {
+    payloadExtraction: false
+  },
   content: {
     highlight: {
       langs: ['yaml']
@@ -55,8 +88,9 @@ export default defineNuxtConfig({
   docus: {
     assistant: {
       enabled: true,
+      apiPath: '/api/assistant',
       mcpServer: '/mcp',
-      model: 'google/gemini-3-flash'
+      model: 'anthropic/claude-haiku-5-5'
     }
   },
   vite: {
@@ -70,7 +104,19 @@ export default defineNuxtConfig({
       }
     },
     optimizeDeps: {
-      include: ['defu', 'ufo', 'pathe']
+      include: ['defu', 'ufo', 'pathe', '@vercel/oidc', 'ai', '@ai-sdk/vue']
+    }
+  },
+  hooks: {
+    'components:extend'(components) {
+      const panel = components.find(c => c.name === 'AssistantPanel')
+      if (panel) {
+        panel.filePath = fileURLToPath(new URL('./components/AssistantPanel.vue', import.meta.url))
+      }
+      const comark = components.find(c => c.name === 'AssistantComark')
+      if (comark) {
+        comark.filePath = fileURLToPath(new URL('./components/AssistantComark.ts', import.meta.url))
+      }
     }
   }
 })

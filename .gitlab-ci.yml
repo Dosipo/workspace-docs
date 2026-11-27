@@ -1,0 +1,61 @@
+# GitOps CI/CD Pipeline for workspace-docs Knowledge Base
+# Standardized according to OKF v0.2 and Docker Compose on-prem architecture
+
+stages:
+  - validate
+  - build
+  - reconcile
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+
+# 1. Automated Validation & Policy Gate
+validate:okf-standards:
+  stage: validate
+  image: node:22-alpine
+  before_script:
+    - npm ci
+  script:
+    - echo "Validating OKF YAML frontmatter round-trip..."
+    - npm run test:okf-yaml
+    - echo "Validating OKF Actor taxonomy and provenance..."
+    - npm run test:okf-actor
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "staging"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# 2. Container Build & Push
+build:container:
+  stage: build
+  image: docker:27-cli
+  services:
+    - docker:27-dind
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - echo "Building workspace-docs production image..."
+    - docker build --target prod -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE:latest" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "staging"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# 3. GitOps Reconciliation (Webhook trigger to target environment)
+reconcile:gitops-sync:
+  stage: reconcile
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache curl jq
+  script:
+    - echo "Triggering GitOps reconciliation on $DEPLOY_SERVER_URL..."
+    - >
+      curl -f -X POST "${DEPLOY_SERVER_URL:-http://127.0.0.1:3200}/api/gitops/webhook" \
+        -H "Content-Type: application/json" \
+        -H "X-GitLab-Token: ${GITOPS_WEBHOOK_SECRET}" \
+        -d "{\"ref\":\"${CI_COMMIT_REF_NAME}\",\"after\":\"${CI_COMMIT_SHA}\",\"author\":\"${CI_COMMIT_AUTHOR}\"}"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "staging"'
+    - if: '$CI_COMMIT_BRANCH == "main"'

@@ -1,60 +1,326 @@
 /* ============================================================
-   Design tokens (AREA-120)
-   Palette lives in Nuxt UI tokens: neutral = stone (warm grey,
-   set in app.config.ts). Legacy shadcn-style names used by custom
-   components are aliases to those tokens, so both themes share
-   one source of truth.
+   OpenCode Design Tokens & Typography
+   Fonts: Inter + IBM Plex Mono
+   Palette: OpenCode V2 Light & Dark
    ============================================================ */
 
-:root {
-  --background:         var(--ui-bg);
-  --foreground:         var(--ui-text-highlighted);
-  --card:               var(--ui-bg);
-  --card-foreground:    var(--ui-text-highlighted);
-  --secondary:          var(--ui-bg-muted);
-  --muted:              var(--ui-bg-muted);
-  --muted-foreground:   var(--ui-text-muted);
-  --accent:             var(--ui-bg-elevated);
-  --border:             var(--ui-border);
-  --input:              var(--ui-border);
-  --ring:               var(--ui-border-inverted);
-  --radius:             var(--ui-radius);
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;450;500;550&display=swap");
 
-  /* Monochrome primary: near-black in light, near-white in dark */
-  --ui-primary: var(--ui-color-neutral-900);
+:root {
+  /* OpenCode V2 Light Palette */
+  --ui-bg: #ffffff;
+  --ui-bg-muted: #fafafa;
+  --ui-bg-elevated: #ffffff;
+  --ui-bg-accented: #f2f2f2;
+
+  --ui-border: rgba(0, 0, 0, 0.08);
+  --ui-border-muted: rgba(0, 0, 0, 0.05);
+  --ui-border-accented: rgba(0, 0, 0, 0.18);
+
+  --ui-text-highlighted: #111111;
+  --ui-text: #1b1b1b;
+  --ui-text-muted: #5c5c5c;
+  --ui-text-dimmed: #8e8b8b;
+
+  --ui-primary: #161616;
+  --ui-primary-hover: #000000;
+
+  /* Accent blue */
+  --oc-accent: #3b5cf6;
+  --oc-accent-hover: #2563eb;
+  --oc-accent-subtle: rgba(59, 130, 246, 0.08);
+
+  --background: var(--ui-bg);
+  --foreground: var(--ui-text-highlighted);
+  --card: var(--ui-bg);
+  --card-foreground: var(--ui-text-highlighted);
+  --secondary: var(--ui-bg-muted);
+  --muted: var(--ui-bg-muted);
+  --muted-foreground: var(--ui-text-muted);
+  --accent: var(--ui-bg-elevated);
+  --border: var(--ui-border);
+  --input: var(--ui-border);
+  --ring: rgba(59, 130, 246, 0.35);
+  --radius: 0.5rem;
+
+  /* Top header height */
+  --ui-header-height: 3.5rem;
 }
 
 .dark {
-  --ui-primary: var(--ui-color-neutral-100);
+  /* OpenCode V2 Dark Palette */
+  --ui-bg: #121212;
+  --ui-bg-muted: #181818;
+  --ui-bg-elevated: #1e1e1e;
+  --ui-bg-accented: #282828;
 
-  /* AREA-190: dark theme — warm stone surfaces with a visible hierarchy.
-     page (900) < muted: code, callouts, inline code < elevated: active pill,
-     hover < accented. Borders are lifted above the elevated surface so cards,
-     sidebar and tables stay separated from the page. */
-  --ui-bg:          var(--ui-color-neutral-900);
-  --ui-bg-muted:    color-mix(in oklab, var(--ui-color-neutral-900), var(--ui-color-neutral-800) 65%);
-  --ui-bg-elevated: var(--ui-color-neutral-800);
-  --ui-bg-accented: var(--ui-color-neutral-700);
+  --ui-border: rgba(255, 255, 255, 0.1);
+  --ui-border-muted: rgba(255, 255, 255, 0.06);
+  --ui-border-accented: rgba(255, 255, 255, 0.22);
 
-  --ui-border:          color-mix(in oklab, var(--ui-color-neutral-800), var(--ui-color-neutral-700) 55%);
-  --ui-border-muted:    color-mix(in oklab, var(--ui-color-neutral-800), var(--ui-color-neutral-700) 40%);
-  --ui-border-accented: var(--ui-color-neutral-700);
+  --ui-text-highlighted: #fcfcfc;
+  --ui-text: #e6e6e6;
+  --ui-text-muted: #a3a3a3;
+  --ui-text-dimmed: #737373;
 
-  /* Contrast, measured on computed (oklch/color-mix → sRGB) values,
-     page / bg-muted / bg-elevated:
-     text 13.9 / 12.7 / 12.1, highlighted 16.7 / 15.3 / 14.5,
-     muted 6.8 / 6.2 / 5.9, dimmed 5.6 / 5.2 / 4.9 (was neutral-500, 3.6:1). */
-  --ui-text-highlighted: var(--ui-color-neutral-50);
-  --ui-text-dimmed:      color-mix(in oklab, var(--ui-color-neutral-500), var(--ui-color-neutral-400) 70%);
+  --ui-primary: #fafafa;
+  --ui-primary-hover: #ffffff;
+
+  /* Accent blue in dark */
+  --oc-accent: #60a5fa;
+  --oc-accent-hover: #93c5fd;
+  --oc-accent-subtle: rgba(96, 165, 250, 0.12);
+
+  --background: var(--ui-bg);
+  --foreground: var(--ui-text-highlighted);
+  --card: var(--ui-bg);
+  --card-foreground: var(--ui-text-highlighted);
+  --secondary: var(--ui-bg-muted);
+  --muted: var(--ui-bg-muted);
+  --muted-foreground: var(--ui-text-muted);
+  --accent: var(--ui-bg-elevated);
+  --border: var(--ui-border);
+  --input: var(--ui-border);
+  --ring: rgba(96, 165, 250, 0.4);
 }
 
-/* AREA-190: docus-viz Gantt — bar labels are white by default, unreadable on
-   the light bars of the dark theme. One label colour per bar state:
-   normal bar (primary 70%) → page colour, 7.7:1
-   crit bar (#ea580c)       → page colour, 4.9:1
-   done bar (border-accented, dark) → highlighted text, 9.9:1.
-   The label <text> directly follows its <rect> in VizGantt.vue; done wins
-   over crit, matching the bar fill order in the component. */
+/* ============================================================
+   Typography: OpenCode Calm Style (Inter, IBM Plex Mono, no bold)
+   ============================================================ */
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    system-ui,
+    sans-serif !important;
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.6;
+  letter-spacing: -0.011em;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family:
+    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace !important;
+}
+
+.prose {
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.65;
+}
+
+.prose p,
+article p {
+  margin-top: 0.85em;
+  margin-bottom: 0.85em;
+}
+
+/* Headings: font-weight = 500 (medium, no heavy bold), compact line-height */
+h1[data-slot="title"],
+.prose h1,
+.document-driven-page h1,
+main h1[id] {
+  font-size: 1.5rem !important; /* 24px - concise & compact */
+  line-height: 1.3 !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.015em !important;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0.5rem !important;
+}
+
+.prose h2,
+.document-driven-page h2,
+main h2[id] {
+  font-size: 1.15rem !important; /* 18.5px */
+  line-height: 1.35 !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  margin-top: 1.4rem !important;
+  margin-bottom: 0.4rem !important;
+}
+
+.prose h3,
+.document-driven-page h3,
+main h3[id] {
+  font-size: 1rem !important; /* 16px */
+  line-height: 1.4 !important;
+  font-weight: 500 !important;
+  margin-top: 1.15rem !important;
+  margin-bottom: 0.3rem !important;
+}
+
+.prose h4,
+main h4[id] {
+  font-size: 0.9375rem !important; /* 15px */
+  line-height: 1.4 !important;
+  font-weight: 500 !important;
+  margin-top: 1rem !important;
+  margin-bottom: 0.25rem !important;
+}
+
+/* Lists */
+.prose ul,
+.prose ol {
+  margin-top: 0.6em;
+  margin-bottom: 0.6em;
+}
+
+.prose li {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+  line-height: 1.6;
+}
+
+/* No bold anywhere: maximum weight is medium (500) per UI standard */
+strong,
+b,
+.prose strong,
+.prose b {
+  font-weight: 500 !important;
+  color: var(--ui-text-highlighted);
+}
+
+/* Compact, Spacious Tables */
+.prose table {
+  width: 100%;
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.5;
+  border-collapse: collapse;
+  margin-top: 1em;
+  margin-bottom: 1.2em;
+}
+
+.prose th {
+  background-color: var(--ui-bg-muted);
+  color: var(--ui-text-muted);
+  font-weight: 500;
+  text-align: left;
+  padding: 0.6em 0.85em;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.prose td {
+  padding: 0.6em 0.85em;
+  border-bottom: 1px solid var(--ui-border-muted);
+}
+
+.prose table td code,
+table td code {
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+}
+
+/* Code blocks matching OpenCode */
+.prose pre {
+  margin-top: 1em;
+  margin-bottom: 1em;
+  line-height: 1.6 !important;
+  font-size: 0.875rem !important; /* 14px */
+  border-radius: 0.5rem;
+  border: 1px solid var(--ui-border) !important;
+  background-color: var(--ui-bg-muted) !important;
+  padding: 0.9rem 1.1rem !important;
+}
+
+.dark .prose pre {
+  background-color: #161616 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.prose :not(pre) > code {
+  background-color: var(--ui-bg-accented) !important;
+  color: var(--ui-text-highlighted) !important;
+  padding: 0.15em 0.35em !important;
+  border-radius: 0.25rem !important;
+  font-size: 0.825em !important;
+  font-weight: 400 !important;
+}
+
+/* Links */
+.prose a {
+  color: var(--oc-accent) !important;
+  text-decoration: none !important;
+}
+
+.prose a:hover {
+  text-decoration: underline !important;
+}
+
+/* Blockquotes */
+.prose blockquote {
+  margin-top: 1em;
+  margin-bottom: 1em;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--ui-border-accented);
+  color: var(--ui-text-muted);
+  font-style: normal;
+}
+
+.prose hr {
+  margin-top: 1.5em;
+  margin-bottom: 1.5em;
+  border-color: var(--ui-border);
+}
+
+/* Header & Aside OpenCode style */
+header {
+  border-bottom: 1px solid var(--ui-border) !important;
+}
+
+aside {
+  border-color: var(--ui-border) !important;
+}
+
+/* TOC navigation: natural text wrapping without truncation */
+aside [data-slot="linkText"] {
+  white-space: normal !important;
+  text-overflow: unset !important;
+  overflow: visible !important;
+  line-height: 1.35 !important;
+}
+
+/* ============================================================
+   Sidebar navigation: clean wrapped titles
+   ============================================================ */
+
+aside nav [data-slot="linkTitle"],
+aside [data-slot="linkTitle"] {
+  white-space: normal !important;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+nav .nav-item,
+.aside-root li,
+.aside nav li {
+  line-height: 1.4;
+}
+
+.aside-root a,
+.aside nav a {
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   Gantt chart dark theme styling
+   ============================================================ */
+
 .dark .viz-gantt__bar-text {
   fill: var(--ui-bg);
 }
@@ -64,138 +330,239 @@
 }
 
 /* ============================================================
-   Heading sizes — compact hierarchy (AREA-62)
+   Assistant Pop-up & Comark Element Rendering (OpenCode Calm)
    ============================================================ */
 
-.prose h1,
-.document-driven-page h1 {
-  font-size: 1.75rem !important;
-  line-height: 1.25 !important;
-  margin-top: 1.5rem !important;
-  margin-bottom: 0.75rem !important;
-  font-weight: 700 !important;
-}
-
-.prose h2,
-.document-driven-page h2 {
-  font-size: 1.25rem !important;
-  line-height: 1.35 !important;
-  margin-top: 1.75rem !important;
-  margin-bottom: 0.5rem !important;
-  font-weight: 600 !important;
-}
-
-.prose h3,
-.document-driven-page h3 {
-  font-size: 1.05rem !important;
-  line-height: 1.4 !important;
-  margin-top: 1.25rem !important;
-  margin-bottom: 0.4rem !important;
-  font-weight: 600 !important;
-}
-
-/* Nuxt Content / MDC prose overrides */
-.nuxt-content h1 { font-size: 1.75rem !important; }
-.nuxt-content h2 { font-size: 1.25rem !important; }
-.nuxt-content h3 { font-size: 1.05rem !important; }
-
-/* ============================================================
-   Docus v5 heading overrides (Nuxt UI / MDC selectors)
-   UPageHeader renders h1 with data-slot="title" and utility classes.
-   MDC ProseH* renders bare h1/h2/h3[id] inside <main>.
-   ============================================================ */
-
-/* Page title from UPageHeader (frontmatter `title:`) */
-h1[data-slot="title"] {
-  font-size: 1.75rem !important;
-  line-height: 1.25 !important;
-  font-weight: 700 !important;
-}
-
-/* Content headings from MDC (markdown # / ## / ###) */
-main h1[id] {
-  font-size: 1.75rem !important;
-  line-height: 1.25 !important;
-  margin-top: 1.5rem !important;
-  margin-bottom: 0.75rem !important;
-  font-weight: 700 !important;
-}
-
-main h2[id] {
-  font-size: 1.25rem !important;
-  line-height: 1.35 !important;
-  margin-top: 1.75rem !important;
-  margin-bottom: 0.5rem !important;
-  font-weight: 600 !important;
-}
-
-main h3[id] {
-  font-size: 1.05rem !important;
-  line-height: 1.4 !important;
-  margin-top: 1.25rem !important;
-  margin-bottom: 0.4rem !important;
-  font-weight: 600 !important;
-}
-
-/* ============================================================
-   Page header cover component — Notion style
-   ============================================================ */
-
-.page-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 2.5rem 0 1.75rem;
-  margin-bottom: 1.75rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.page-header__icon {
-  font-size: 2.75rem;
-  line-height: 1;
-  margin-bottom: 0.5rem;
-}
-
-.page-header__content {
-  width: 100%;
-}
-
-.page-header__title {
-  font-size: 2rem !important;
-  font-weight: 700 !important;
-  line-height: 1.2 !important;
-  margin: 0 0 0.375rem !important;
-  color: var(--foreground) !important;
-  letter-spacing: -0.02em !important;
-}
-
-.page-header__description {
-  font-size: 0.9375rem;
-  color: var(--muted-foreground);
-  margin: 0;
+.comark-assistant {
+  font-size: 0.84375rem; /* 13.5px */
   line-height: 1.6;
+  color: var(--ui-text);
 }
 
-/* Accent variants stripped to neutral — Notion has no colored borders */
-.page-header--violet,
-.page-header--blue,
-.page-header--emerald,
-.page-header--orange,
-.page-header--yellow,
-.page-header--indigo,
-.page-header--green,
-.page-header--red,
-.page-header--pink,
-.page-header--slate { }
+.comark-assistant p {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+/* Headings inside assistant */
+.comark-assistant h1,
+.comark-assistant h2,
+.comark-assistant h3,
+.comark-assistant h4 {
+  font-weight: 500;
+  color: var(--ui-text-highlighted);
+  letter-spacing: -0.01em;
+}
+
+.comark-assistant h2 {
+  font-size: 1.05rem;
+  margin-top: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.comark-assistant h3 {
+  font-size: 0.95rem;
+  margin-top: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.comark-assistant h4 {
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.2rem;
+}
+
+/* Lists */
+.comark-assistant ul,
+.comark-assistant ol {
+  margin-top: 0.4em;
+  margin-bottom: 0.4em;
+  padding-left: 1.25rem;
+}
+
+.comark-assistant li {
+  margin-top: 0.15em;
+  margin-bottom: 0.15em;
+}
+
+/* HTML & Markdown Tables inside assistant */
+.comark-assistant table {
+  width: 100%;
+  margin: 0.75em 0;
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.45;
+  border-collapse: collapse;
+  border: 1px solid var(--ui-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.comark-assistant th {
+  background-color: var(--ui-bg-muted);
+  color: var(--ui-text-highlighted);
+  font-weight: 500;
+  text-align: left;
+  padding: 0.45em 0.65em;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.comark-assistant td {
+  padding: 0.45em 0.65em;
+  border-bottom: 1px solid var(--ui-border-muted);
+}
+
+.comark-assistant tr:last-child td {
+  border-bottom: none;
+}
+
+/* HTML <details> and <summary> (Spoilers / Collapsibles) */
+.comark-assistant details {
+  margin: 0.6em 0;
+  border: 1px solid var(--ui-border);
+  border-radius: 0.5rem;
+  background-color: var(--ui-bg-muted);
+  overflow: hidden;
+}
+
+.comark-assistant summary {
+  padding: 0.45em 0.75em;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  user-select: none;
+  color: var(--ui-text-highlighted);
+  outline: none;
+  transition: background-color 0.15s ease;
+}
+
+.comark-assistant summary:hover {
+  background-color: var(--ui-bg-accented);
+}
+
+.comark-assistant details[open] > summary {
+  border-bottom: 1px solid var(--ui-border-muted);
+}
+
+.comark-assistant details > :not(summary) {
+  padding: 0.5em 0.75em;
+}
+
+/* Code blocks inside assistant */
+.comark-assistant pre {
+  margin: 0.6em 0;
+  padding: 0.65rem 0.85rem !important;
+  font-size: 0.8125rem !important; /* 13px */
+  line-height: 1.5 !important;
+  border-radius: 0.5rem;
+  border: 1px solid var(--ui-border) !important;
+  background-color: var(--ui-bg-muted) !important;
+  overflow-x: auto;
+}
+
+.dark .comark-assistant pre {
+  background-color: #111111 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.comark-assistant :not(pre) > code {
+  font-size: 0.82em !important;
+  padding: 0.12em 0.32em !important;
+  border-radius: 0.25rem;
+  background-color: var(--ui-bg-accented) !important;
+  color: var(--ui-text-highlighted) !important;
+}
+
+/* Badges inside assistant */
+.comark-assistant .badge,
+.comark-assistant .tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.725rem;
+  padding: 0.1em 0.45em;
+  border-radius: 0.25rem;
+  font-weight: 500;
+  background-color: var(--ui-bg-accented);
+  color: var(--ui-text-highlighted);
+  border: 1px solid var(--ui-border);
+  vertical-align: middle;
+}
+
+/* Blockquotes */
+.comark-assistant blockquote {
+  margin: 0.6em 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--ui-border-accented);
+  color: var(--ui-text-muted);
+  font-style: normal;
+}
 
 /* ============================================================
-   AREA-147: no top header on desktop — navigation is in the left
-   sidebar, so sticky offsets (TOC, UMain min-height) start at 0.
-   On mobile the compact top bar keeps the default 4rem.
+   Email links: blue highlight + mail icon
    ============================================================ */
-@media (min-width: 1024px) {
-  :root {
-    --ui-header-height: 0px;
-  }
+
+.prose a[href^="mailto:"],
+.comark-assistant a[href^="mailto:"],
+article a[href^="mailto:"] {
+  color: #2563eb !important; /* blue-600 */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  font-weight: 500;
+  text-decoration: none !important;
+  white-space: nowrap;
 }
+
+.dark .prose a[href^="mailto:"],
+.dark .comark-assistant a[href^="mailto:"],
+.dark article a[href^="mailto:"] {
+  color: #60a5fa !important; /* blue-400 */
+}
+
+.prose a[href^="mailto:"]:hover,
+.comark-assistant a[href^="mailto:"]:hover,
+article a[href^="mailto:"]:hover {
+  text-decoration: underline !important;
+}
+
+.prose a[href^="mailto:"]::before,
+.comark-assistant a[href^="mailto:"]::before,
+article a[href^="mailto:"]::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='16' x='2' y='4' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='16' x='2' y='4' rx='2'/%3E%3Cpath d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   Modals & Dialogs (ensure 100% opaque solid background)
+   ============================================================ */
+
+[role="dialog"] {
+  background-color: #ffffff !important;
+  color: var(--ui-text-highlighted) !important;
+  z-index: 50 !important;
+}
+
+.dark [role="dialog"] {
+  background-color: #161616 !important;
+  color: #fcfcfc !important;
+}
+
+[data-slot="overlay"] {
+  background-color: rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(2px) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+  z-index: 50 !important;
+}
+

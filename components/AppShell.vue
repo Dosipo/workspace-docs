@@ -1,14 +1,26 @@
 <script setup lang="ts">
-// AREA-147: раскладка без верхнего хедера — сайдбар на всю высоту экрана со своим скроллом.
+import { useSidebar } from "~/composables/useSidebar";
+
+const { isOpen } = useSidebar();
 </script>
 
 <template>
-  <div class="lg:flex">
-    <aside class="sticky top-0 hidden h-dvh w-72 shrink-0 border-e border-default lg:block">
-      <AppSidebar />
+  <div class="sm:flex min-h-[calc(100dvh-var(--ui-header-height))]">
+    <!-- Desktop Collapsible Animated Sidebar -->
+    <aside
+      class="sticky top-(--ui-header-height) hidden h-[calc(100dvh-var(--ui-header-height))] shrink-0 border-e border-default sm:block select-none transition-all duration-200 ease-in-out overflow-hidden"
+      :class="[
+        isOpen
+          ? 'w-60 md:w-64 lg:w-72 opacity-100'
+          : 'w-0 opacity-0 border-transparent pointer-events-none',
+      ]"
+    >
+      <div class="w-60 md:w-64 lg:w-72 h-full">
+        <AppSidebar />
+      </div>
     </aside>
 
-    <UMain class="min-w-0 flex-1">
+    <UMain class="min-w-0 flex-1 transition-all duration-200 ease-in-out">
       <slot />
     </UMain>
   </div>

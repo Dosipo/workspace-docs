@@ -1,33 +1,28 @@
 <script setup lang="ts">
 // AREA-145: override of Docus DocsAsideRight (docus@5.15.0, layer/app/components/docs/DocsAsideRight.vue).
-// Only change vs. upstream: an icon in the #leading slot before the "На этой странице" title.
+// Dedicated right panel Table of Contents navigation («На этой странице»).
 // Typography and spacing live in app.config.ts → ui.contentToc.slots.
-// Same loose type as pages/[[lang]]/[...slug].vue passes in.
 
 const props = defineProps<{
-  page?: Record<string, any> | null
-}>()
+  page?: Record<string, any> | null;
+}>();
 
-const links = computed(() => props.page?.body?.toc?.links || [])
+const links = computed(() => props.page?.body?.toc?.links || []);
 
-const { subNavigationMode } = useSubNavigation()
-const appConfig = useAppConfig()
-const { t } = useDocusI18n()
-
-const contentTocVariants = useUIConfig('contentToc')
+const appConfig = useAppConfig();
+const { t } = useDocusI18n();
+const contentTocVariants = useUIConfig("contentToc");
 </script>
 
 <template>
-  <div>
+  <div v-if="links.length">
     <UContentToc
-      v-if="links.length"
       :highlight="contentTocVariants.highlight ?? true"
       :highlight-color="contentTocVariants.highlightColor"
       :highlight-variant="contentTocVariants.highlightVariant ?? 'circuit'"
       :color="contentTocVariants.color"
       :title="appConfig.toc?.title || t('docs.toc')"
       :links="links"
-      :class="{ 'hidden lg:block': subNavigationMode }"
     >
       <template #leading>
         <UIcon
@@ -36,15 +31,6 @@ const contentTocVariants = useUIConfig('contentToc')
           aria-hidden="true"
         />
       </template>
-
-      <template #bottom>
-        <DocsAsideRightBottom />
-      </template>
     </UContentToc>
-
-    <LazyDocsAsideMobileBar
-      v-if="subNavigationMode"
-      :links="links"
-    />
   </div>
 </template>

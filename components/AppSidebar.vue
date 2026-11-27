@@ -1,124 +1,87 @@
 <script setup lang="ts">
-// AREA-147: единый левый сайдбар вместо верхнего хедера.
-// Используется на десктопе (layouts/*.vue) и в мобильном меню (AppHeader.vue).
-import type { ContentNavigationItem } from '@nuxt/content'
+import { useSpaces } from "~/composables/useSpaces";
 
-const navigation = inject<Ref<ContentNavigationItem[]>>('navigation')
-const appConfig = useAppConfig()
-const { isEnabled: isAssistantEnabled, toggle: toggleAssistant } = useAssistant()
+const { groups, pages, current: currentSpace } = useSpaces();
 
-// Папки верхнего уровня — подписи групп, их дети — дерево навигации
-const groups = computed(() => (navigation?.value || []).filter(item => item.children?.length))
-const pages = computed(() => (navigation?.value || []).filter(item => !item.children?.length))
+// Filter out internal/hidden items
+const cleanPages = computed(() =>
+  pages.value.filter(
+    (p) =>
+      !p.path.startsWith("/.") &&
+      p.navigation !== false &&
+      p.title !== "Okf Authors",
+  ),
+);
 
-const links = computed(() => appConfig.github?.url
-  ? [{ label: 'GitHub', icon: 'i-lucide-github', to: appConfig.github.url }]
-  : [])
+const cleanGroups = computed(() =>
+  groups.value.filter(
+    (g) => !g.path.startsWith("/.") && g.navigation !== false,
+  ),
+);
 
-// AREA-180: corporate services — the list lives in app.config.ts (toc.bottom), shared with the right TOC
-const services = computed(() => appConfig.toc?.bottom?.links || [])
-const servicesTitleId = useId()
-const servicesTitle = computed(() => appConfig.toc?.bottom?.title || 'Сервисы')
-
-const assistantIcon = computed(() => appConfig.assistant?.icons?.trigger || 'i-custom-ai')
+// Standardized group header for standalone / single-folder sections
+const standaloneHeader = computed(() => {
+  if (cleanGroups.value.length === 0) {
+    return currentSpace.value?.label || "Материалы";
+  }
+  return "Обзор";
+});
 </script>
 
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div class="flex shrink-0 flex-col gap-4 px-4 pt-5 pb-4">
-      <AppHeaderLeft class="self-start" />
-
-      <UContentSearchButton
-        :collapsed="false"
-        label="Поиск"
-        color="neutral"
-        variant="outline"
-        class="w-full"
-        :ui="{ leadingIcon: 'size-4', label: 'text-muted' }"
-      />
-
-      <div class="flex flex-col">
-        <UButton
-          v-if="isAssistantEnabled"
-          label="Спросить ИИ"
-          :icon="assistantIcon"
-          color="neutral"
-          variant="ghost"
-          class="-mx-2.5 text-muted hover:text-highlighted"
-          :ui="{ leadingIcon: 'size-4' }"
-          @click="toggleAssistant"
-        >
-          <template #trailing>
-            <span class="ms-auto hidden items-center gap-0.5 lg:flex">
-              <UKbd value="meta" variant="subtle" />
-              <UKbd value="i" variant="subtle" />
-            </span>
-          </template>
-        </UButton>
-
-        <UButton
-          v-for="link in links"
-          :key="link.to"
-          v-bind="link"
-          target="_blank"
-          trailing-icon="i-lucide-arrow-up-right"
-          color="neutral"
-          variant="ghost"
-          class="-mx-2.5 text-muted hover:text-highlighted"
-          :ui="{ leadingIcon: 'size-4', trailingIcon: 'size-3.5 text-dimmed' }"
-        />
-      </div>
-
-      <section
-        v-if="services.length"
-        :aria-labelledby="servicesTitleId"
-        class="flex flex-col"
+    <!-- Active Space Header indicator in sidebar -->
+    <div
+      v-if="currentSpace"
+      class="border-b border-default px-4 py-2.5 shrink-0 bg-muted/15"
+    >
+      <div
+        v-if="currentSpace.cluster"
+        class="text-xs text-muted leading-tight mb-0.5 truncate font-normal"
       >
-        <p
-          :id="servicesTitleId"
-          class="mb-1 text-xs/5 font-semibold text-muted"
-        >
-          {{ servicesTitle }}
-        </p>
-        <UButton
-          v-for="service in services"
-          :key="service.to"
-          :label="service.label"
-          :icon="service.icon"
-          :to="service.to"
-          target="_blank"
-          rel="noopener noreferrer"
-          trailing-icon="i-lucide-arrow-up-right"
-          color="neutral"
-          variant="ghost"
-          class="-mx-2.5 text-muted hover:text-highlighted"
-          :ui="{ leadingIcon: 'size-4', trailingIcon: 'size-3.5 text-dimmed' }"
-        />
-      </section>
+        {{ currentSpace.cluster }}
+      </div>
+      <div class="text-sm font-medium text-highlighted truncate">
+        {{ currentSpace.label }}
+      </div>
     </div>
 
-    <nav
-      aria-label="Разделы базы знаний"
-      class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6"
-    >
-      <UContentNavigation
-        v-if="pages.length"
-        :navigation="pages"
-        variant="pill"
-        color="neutral"
-        :highlight="false"
-        as="div"
-        class="mb-6"
-      />
+    <!-- Scrollable Navigation Tree -->
+    <nav class="flex-1 overflow-y-auto px-2 py-3 space-y-2">
+      <!-- Standalone root pages with standardized divider header -->
+      <section v-if="cleanPages.length" class="pt-1.5">
+        <div class="px-2.5 py-1.5 flex items-center gap-2.5">
+          <span
+            class="text-[10px] uppercase font-medium tracking-wider text-muted/60 select-none shrink-0"
+          >
+            {{ standaloneHeader }}
+          </span>
+          <span class="h-px flex-1 bg-default/50" />
+        </div>
+        <UContentNavigation
+          :navigation="cleanPages"
+          variant="pill"
+          color="neutral"
+          :highlight="false"
+          :default-open="true"
+          as="div"
+        />
+      </section>
 
+      <!-- Grouped sections with refined visual dividers -->
       <section
-        v-for="group in groups"
-        :key="group.path"
-        class="mb-6 last:mb-0"
+        v-for="(group, index) in cleanGroups"
+        :key="index"
+        class="pt-1.5"
       >
-        <p class="mb-2 text-xs/5 font-semibold text-muted">
-          {{ group.title }}
-        </p>
+        <div class="px-2.5 py-1.5 flex items-center gap-2.5">
+          <span
+            class="text-[10px] uppercase font-medium tracking-wider text-muted/60 select-none shrink-0"
+          >
+            {{ group.title }}
+          </span>
+          <span class="h-px flex-1 bg-default/50" />
+        </div>
         <UContentNavigation
           :navigation="group.children"
           variant="pill"
@@ -129,16 +92,5 @@ const assistantIcon = computed(() => appConfig.assistant?.icons?.trigger || 'i-c
         />
       </section>
     </nav>
-
-    <div class="flex shrink-0 items-center justify-end border-t border-default px-4 py-3">
-      <UColorModeSelect
-        color="neutral"
-        variant="ghost"
-        size="sm"
-        aria-label="Тема оформления"
-        :content="{ side: 'top', align: 'end' }"
-        :ui="{ content: 'min-w-36' }"
-      />
-    </div>
   </div>
 </template>

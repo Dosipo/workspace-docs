@@ -12,7 +12,7 @@
         <line x1="16" y1="17" x2="24" y2="25" stroke="var(--background)" stroke-width="3" stroke-linecap="round"/>
       </svg>
     </span>
-    <span class="site-logo__text">База знаний ИИ Ареал</span>
+    <span class="site-logo__text">База знаний</span>
   </div>
 </template>
 

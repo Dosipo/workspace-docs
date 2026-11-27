@@ -16,60 +16,60 @@
 <script setup lang="ts">
 const items = [
   {
-    title: 'Онбординг',
-    desc: 'Введение в воркспейс и ключевые концепции',
-    icon: 'heroicons:rocket-launch',
-    to: '/nachalo-raboty/onboarding',
+    title: "Онбординг",
+    desc: "Введение в воркспейс и ключевые концепции",
+    icon: "heroicons:rocket-launch",
+    to: "/nachalo-raboty/onboarding",
   },
   {
-    title: 'ИИ-платформа',
-    desc: 'Регистрация, агенты, модели, работа с файлами и каналами',
-    icon: 'heroicons:chat-bubble-left-right',
-    to: '/instrumenty/ii-platforma',
+    title: "ИИ-платформа",
+    desc: "Регистрация, агенты, модели, работа с файлами и каналами",
+    icon: "heroicons:chat-bubble-left-right",
+    to: "/instrumenty/ii-platforma",
   },
   {
-    title: 'Обзор ИИ-инструментов',
-    desc: 'Корпоративные инструменты ИИ: платформа, VSCode, Excel, n8n',
-    icon: 'heroicons:squares-2x2',
-    to: '/nachalo-raboty/obzor',
+    title: "Обзор ИИ-инструментов",
+    desc: "Корпоративные инструменты ИИ: платформа, VSCode, Excel, n8n",
+    icon: "heroicons:squares-2x2",
+    to: "/nachalo-raboty/obzor",
   },
   {
-    title: 'Лучшие практики',
-    desc: 'Как писать промпты, выбирать модели и работать с ИИ эффективно',
-    icon: 'heroicons:light-bulb',
-    to: '/praktiki',
+    title: "Лучшие практики",
+    desc: "Как писать промпты, выбирать модели и работать с ИИ эффективно",
+    icon: "heroicons:light-bulb",
+    to: "/praktiki",
   },
   {
-    title: 'Вайб-кодинг',
-    desc: 'VSCode, Claude Code, Kilo Code, Git, SSH и работа с ИИ в IDE',
-    icon: 'heroicons:code-bracket',
-    to: '/instrumenty/vayb-koding',
+    title: "Вайб-кодинг",
+    desc: "VSCode, Claude Code, Kilo Code, Git, SSH и работа с ИИ в IDE",
+    icon: "heroicons:code-bracket",
+    to: "/instrumenty/vayb-koding",
   },
   {
-    title: 'Excel + ИИ',
-    desc: 'Надстройка для Excel: чат, функция LLM(), пакетная обработка',
-    icon: 'heroicons:table-cells',
-    to: '/instrumenty/excel',
+    title: "Excel + ИИ",
+    desc: "Надстройка для Excel: чат, функция LLM(), пакетная обработка",
+    icon: "heroicons:table-cells",
+    to: "/instrumenty/excel",
   },
   {
-    title: 'n8n',
-    desc: 'Автоматизация: workflows, credentials, PostgreSQL, демо-сценарии',
-    icon: 'heroicons:bolt',
-    to: '/instrumenty/n8n',
+    title: "n8n",
+    desc: "Автоматизация: workflows, credentials, PostgreSQL, демо-сценарии",
+    icon: "heroicons:bolt",
+    to: "/instrumenty/n8n",
   },
   {
-    title: 'Частые вопросы',
-    desc: 'Ответы на самые частые вопросы по всем инструментам',
-    icon: 'heroicons:question-mark-circle',
-    to: '/spravochnik/faq',
+    title: "Частые вопросы",
+    desc: "Ответы на самые частые вопросы по всем инструментам",
+    icon: "heroicons:question-mark-circle",
+    to: "/spravochnik/faq",
   },
   {
-    title: 'Список моделей',
-    desc: 'Доступные ИИ-модели для платформы, n8n и вайб-кодинга',
-    icon: 'heroicons:cube',
-    to: '/spravochnik/modeli',
+    title: "Список моделей",
+    desc: "Доступные ИИ-модели для платформы, n8n и вайб-кодинга",
+    icon: "heroicons:cube",
+    to: "/spravochnik/modeli",
   },
-]
+];
 </script>
 
 <style scoped>
@@ -87,9 +87,11 @@ const items = [
   padding: 1.125rem 1.125rem 0.875rem;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 0.375rem;
+  border-radius: var(--radius);
   text-decoration: none;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
 }
 
 .page-nav__card:hover {

@@ -37,6 +37,23 @@ contributors:
 ::
 
 ::u-page-section
+#title
+Направления базы знаний
+
+#default
+  :::u-page-grid{class="lg:grid-cols-4"}
+    ::::u-page-card{to="/nachalo-raboty/introduction" icon="i-lucide-brain" title="База знаний ИИ" description="Инструменты, агенты, промпты, выбор моделей и регламенты работы с ИИ" variant="outline"}
+    ::::
+    ::::u-page-card{to="/grr" icon="i-lucide-compass" title="ГРР" description="Геологоразведочные работы: стадийность, бурение, документация керна, отчеты ГКЗ" variant="outline"}
+    ::::
+    ::::u-page-card{to="/proekty-dobychi" icon="i-lucide-pickaxe" title="Проекты добычи" description="Стандарты ГОК, гейты стадийности (Gates 0–5), Главгосэкспертиза, реестр активов" variant="outline"}
+    ::::
+    ::::u-page-card{to="/devops-arhitektura" icon="i-lucide-server" title="Инфраструктура и DevOps" description="Кластер Kubernetes, Harbor, SeaweedFS и PostgreSQL: архитектура сервисов" variant="outline"}
+    ::::
+  :::
+::
+
+::u-page-section
 #default
   :::ask-kb
   :::
@@ -119,17 +136,3 @@ contributors:
   :::
 ::
 
-::u-page-section
-#title
-Как устроена база
-
-#default
-Каждая страница — markdown-файл в репозитории [Dosipo/workspace-docs](https://github.com/Dosipo/workspace-docs). Внизу страницы есть блок «О странице»: кто её создал, кто правил последним и на каких источниках она основана. Если источников нет, страница описывает практику команды.
-
-Предложить правку можно двумя способами:
-
-1. Ссылка «Редактировать страницу» внизу любой страницы открывает файл на GitHub. Изменение уходит в pull request и проходит ревью.
-2. Новый документ или ссылку передайте агенту «Куратор знаний» в Multica. Он проверит, чего в базе ещё нет, и подготовит страницы. Текст вычитывает «Редактор базы знаний», публикацию одобряет человек.
-
-Правила оформления страниц: [Оформление страниц](/nachalo-raboty/onboarding/authoring). Формат, в котором база отдаётся агентам: [Open Knowledge Format](/spravochnik/okf).
-::

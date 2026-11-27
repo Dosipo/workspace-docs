@@ -4,8 +4,9 @@
     <header class="ws-home__header">
       <h1 class="ws-home__title">База знаний ИИ Ареал</h1>
       <p class="ws-home__lead">
-        Всё, что нужно для работы с корпоративными ИИ-инструментами: платформа, вайб-кодинг,
-        автоматизация, Excel, лучшие практики и ответы на частые вопросы.
+        Всё, что нужно для работы с корпоративными ИИ-инструментами: платформа,
+        вайб-кодинг, автоматизация, Excel, лучшие практики и ответы на частые
+        вопросы.
       </p>
       <NuxtLink to="/nachalo-raboty/onboarding" class="ws-home__cta">
         <Icon name="i-lucide-arrow-right" class="ws-home__cta-icon" />
@@ -15,11 +16,7 @@
 
     <!-- Sections grid -->
     <nav class="ws-home__sections" aria-label="Разделы базы знаний">
-      <div
-        v-for="group in groups"
-        :key="group.label"
-        class="ws-home__group"
-      >
+      <div v-for="group in groups" :key="group.label" class="ws-home__group">
         <span class="ws-home__group-label">{{ group.label }}</span>
         <div class="ws-home__grid">
           <NuxtLink
@@ -28,7 +25,11 @@
             :to="item.to"
             class="ws-home__card"
           >
-            <Icon :name="item.icon" class="ws-home__card-icon" aria-hidden="true" />
+            <Icon
+              :name="item.icon"
+              class="ws-home__card-icon"
+              aria-hidden="true"
+            />
             <span class="ws-home__card-title">{{ item.title }}</span>
             <span class="ws-home__card-desc">{{ item.desc }}</span>
           </NuxtLink>
@@ -41,75 +42,75 @@
 <script setup lang="ts">
 const groups = [
   {
-    label: 'Начало работы',
+    label: "Начало работы",
     items: [
       {
-        title: 'Онбординг',
-        desc: 'Первые шаги для новых участников команды и агентов',
-        icon: 'i-lucide-rocket',
-        to: '/nachalo-raboty/onboarding',
+        title: "Онбординг",
+        desc: "Первые шаги для новых участников команды и агентов",
+        icon: "i-lucide-rocket",
+        to: "/nachalo-raboty/onboarding",
       },
       {
-        title: 'Обзор ИИ-инструментов',
-        desc: 'Сравнение корпоративных инструментов: платформа, VSCode, Excel, n8n',
-        icon: 'i-lucide-layout-grid',
-        to: '/nachalo-raboty/obzor',
+        title: "Обзор ИИ-инструментов",
+        desc: "Сравнение корпоративных инструментов: платформа, VSCode, Excel, n8n",
+        icon: "i-lucide-layout-grid",
+        to: "/nachalo-raboty/obzor",
       },
       {
-        title: 'Лучшие практики',
-        desc: 'Как писать промпты, выбирать модели и работать с ИИ эффективно',
-        icon: 'i-lucide-lightbulb',
-        to: '/praktiki',
+        title: "Лучшие практики",
+        desc: "Как писать промпты, выбирать модели и работать с ИИ эффективно",
+        icon: "i-lucide-lightbulb",
+        to: "/praktiki",
       },
     ],
   },
   {
-    label: 'Инструменты',
+    label: "Инструменты",
     items: [
       {
-        title: 'ИИ-платформа',
-        desc: 'Регистрация, агенты, модели, работа с файлами и каналами',
-        icon: 'i-lucide-message-square',
-        to: '/instrumenty/ii-platforma',
+        title: "ИИ-платформа",
+        desc: "Регистрация, агенты, модели, работа с файлами и каналами",
+        icon: "i-lucide-message-square",
+        to: "/instrumenty/ii-platforma",
       },
       {
-        title: 'Вайб-кодинг',
-        desc: 'VSCode, Claude Code, Kilo Code, Git, SSH и работа с ИИ в IDE',
-        icon: 'i-lucide-code-2',
-        to: '/instrumenty/vayb-koding',
+        title: "Вайб-кодинг",
+        desc: "VSCode, Claude Code, Kilo Code, Git, SSH и работа с ИИ в IDE",
+        icon: "i-lucide-code-2",
+        to: "/instrumenty/vayb-koding",
       },
       {
-        title: 'Excel + ИИ',
-        desc: 'Надстройка для Excel: чат, функция LLM(), пакетная обработка',
-        icon: 'i-lucide-table-2',
-        to: '/instrumenty/excel',
+        title: "Excel + ИИ",
+        desc: "Надстройка для Excel: чат, функция LLM(), пакетная обработка",
+        icon: "i-lucide-table-2",
+        to: "/instrumenty/excel",
       },
       {
-        title: 'n8n',
-        desc: 'Автоматизация: workflows, credentials, PostgreSQL, демо-сценарии',
-        icon: 'i-lucide-workflow',
-        to: '/instrumenty/n8n',
+        title: "n8n",
+        desc: "Автоматизация: workflows, credentials, PostgreSQL, демо-сценарии",
+        icon: "i-lucide-workflow",
+        to: "/instrumenty/n8n",
       },
     ],
   },
   {
-    label: 'Помощь',
+    label: "Помощь",
     items: [
       {
-        title: 'Частые вопросы',
-        desc: 'Ответы на самые частые вопросы по всем инструментам',
-        icon: 'i-lucide-help-circle',
-        to: '/spravochnik/faq',
+        title: "Частые вопросы",
+        desc: "Ответы на самые частые вопросы по всем инструментам",
+        icon: "i-lucide-help-circle",
+        to: "/spravochnik/faq",
       },
       {
-        title: 'Список моделей',
-        desc: 'Доступные ИИ-модели для платформы, n8n и вайб-кодинга',
-        icon: 'i-lucide-cpu',
-        to: '/spravochnik/modeli',
+        title: "Список моделей",
+        desc: "Доступные ИИ-модели для платформы, n8n и вайб-кодинга",
+        icon: "i-lucide-cpu",
+        to: "/spravochnik/modeli",
       },
     ],
   },
-]
+];
 </script>
 
 <style scoped>
@@ -169,7 +170,9 @@ const groups = [
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
-  transition: background 0.1s ease, border-color 0.1s ease;
+  transition:
+    background 0.1s ease,
+    border-color 0.1s ease;
 }
 
 .ws-home__cta:hover {
@@ -202,10 +205,9 @@ const groups = [
 }
 
 .ws-home__group-label {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--muted-foreground);
 }
 
@@ -227,7 +229,9 @@ const groups = [
   border: 1px solid var(--border);
   border-radius: var(--radius);
   text-decoration: none;
-  transition: background 0.1s ease, border-color 0.1s ease;
+  transition:
+    background 0.1s ease,
+    border-color 0.1s ease;
 }
 
 .ws-home__card:hover {
