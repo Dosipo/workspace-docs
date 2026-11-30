@@ -172,6 +172,7 @@ const editLink = computed(() => {
         </UPageHeader>
 
         <DocLifecycleBanner :page="page" />
+        <DocTemplateBanner :page="page" />
 
         <UPageBody>
           <ContentRenderer v-if="page" :value="page" />

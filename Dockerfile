@@ -11,7 +11,7 @@ EXPOSE 3000
 CMD ["npx", "nuxt", "dev", "--host", "0.0.0.0", "--port", "3000"]
 
 FROM deps AS build
-ENV NUXT_TELEMETRY_DISABLED=1
+ENV NUXT_TELEMETRY_DISABLED=1 NODE_OPTIONS="--max-old-space-size=3072"
 COPY . .
 RUN npm run build
 

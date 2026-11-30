@@ -4,6 +4,7 @@ import { getBacklinksIndex } from '../utils/graph'
 import { SYNTHETIC_USERS, checkUserSpaceAccess } from '../utils/syntheticUsers'
 import { DEFAULT_SPACES_POLICY } from '../utils/auth'
 import { getGitOpsStatus } from '../utils/gitops'
+import { getSpacesStatus } from '../utils/spacesSync'
 
 /**
  * Format Prometheus metric line
@@ -606,6 +607,32 @@ export default defineEventHandler(async (event) => {
       [{ value: gitops.uncommittedChangesCount }]
     )
   }
+
+  // --- Multi-Repo Spaces Metrics ---
+  const spacesList = await getSpacesStatus().catch(() => [])
+  output += metric(
+    'kb_gitops_spaces_total',
+    'Total registered category spaces in multi-repo architecture',
+    'gauge',
+    [{ value: spacesList.length }]
+  )
+
+  output += metric(
+    'kb_gitops_space_repo_status',
+    'Git repository status for each knowledge base space category',
+    'gauge',
+    spacesList.map(s => ({
+      labels: {
+        space_id: s.id,
+        space: s.label,
+        category: s.category,
+        branch: s.branch,
+        access_class: s.accessClass,
+        status: s.status
+      },
+      value: 1
+    }))
+  )
 
   // Runtime Node.js metrics
   output += metric(

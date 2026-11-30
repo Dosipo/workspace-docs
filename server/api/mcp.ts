@@ -101,18 +101,14 @@ export default defineEventHandler(async (event) => {
 
   // MCP Resources: list
   if (rpcMethod === "resources/list") {
-    let q = queryCollection(event, "docs").select(
-      "title",
-      "description",
-      "path",
-    );
+    const allPages = await queryCollection(event, "docs").all();
+    let filtered = allPages;
     if (scopedPath) {
-      q = q.where("path", "=", scopedPath);
+      filtered = filtered.filter((p) => p.path === scopedPath);
     } else if (scopedSpace) {
-      q = q.where("path", "LIKE", `/${scopedSpace}%`);
+      filtered = filtered.filter((p) => p.path?.startsWith(`/${scopedSpace}`));
     }
-    const pages = await q.all();
-    const authorized = pages.filter((p) =>
+    const authorized = filtered.filter((p) =>
       isPathAuthorized(p.path, currentUser.groups),
     );
 
@@ -138,7 +134,8 @@ export default defineEventHandler(async (event) => {
       );
     }
 
-    const page = await queryCollection(event, "docs").path(docPath).first();
+    const allPages = await queryCollection(event, "docs").all();
+    const page = allPages.find((p) => p.path === docPath);
     if (!page) {
       return err(-32002, `Ресурс "${docPath}" не найден в базе знаний.`);
     }
@@ -300,31 +297,32 @@ export default defineEventHandler(async (event) => {
 
     // Tool: list-pages
     if (toolName === "list-pages") {
-      let queryCol = queryCollection(event, "docs").select(
-        "title",
-        "description",
-        "path",
-        "status",
-        "review_before",
-        "superseded_by",
-        "updated",
-      );
-
+      const allDocs = await queryCollection(event, "docs").all();
       const targetSpace = args.space || scopedSpace;
       const targetDir = args.dir;
 
+      let filtered = allDocs;
       if (targetSpace) {
-        queryCol = queryCol.where("path", "LIKE", `/${targetSpace}%`);
+        filtered = filtered.filter((p) => p.path?.startsWith(`/${targetSpace}`));
       } else if (targetDir) {
-        queryCol = queryCol.where("path", "LIKE", `%/${targetDir}/%`);
+        filtered = filtered.filter((p) => p.path?.includes(`/${targetDir}/`));
       } else if (scopedPath) {
-        queryCol = queryCol.where("path", "LIKE", `${scopedPath}%`);
+        filtered = filtered.filter((p) => p.path?.startsWith(scopedPath));
       }
 
-      const rawPages = await queryCol.all();
-      const authorizedPages = rawPages.filter((page) =>
-        isPathAuthorized(page.path, currentUser.groups),
-      );
+      const authorizedPages = filtered
+        .filter((page) => isPathAuthorized(page.path, currentUser.groups))
+        .map((page: any) => ({
+          title: page.title,
+          description: page.description,
+          path: page.path,
+          type: page.meta?.type || page.type || undefined,
+          template: page.meta?.template || page.template || undefined,
+          status: page.status,
+          review_before: page.review_before,
+          superseded_by: page.superseded_by,
+          updated: page.updated,
+        }));
 
       return ok({
         content: [
@@ -355,9 +353,8 @@ export default defineEventHandler(async (event) => {
         });
       }
 
-      const page = await queryCollection(event, "docs")
-        .path(targetPath)
-        .first();
+      const allDocs = await queryCollection(event, "docs").all();
+      const page = allDocs.find((p) => p.path === targetPath);
       if (!page) {
         return ok({
           content: [{ type: "text", text: `Page not found: ${targetPath}` }],
@@ -373,25 +370,17 @@ export default defineEventHandler(async (event) => {
     // Tool: search-knowledge
     if (toolName === "search-knowledge") {
       const q = (args.query || "").trim().toLowerCase();
-      let queryCol = queryCollection(event, "docs").select(
-        "title",
-        "description",
-        "path",
-        "status",
-        "review_before",
-        "superseded_by",
-        "updated",
-      );
-
+      const allPages = await queryCollection(event, "docs").all();
       const targetSpace = args.space || scopedSpace;
+
+      let filtered = allPages;
       if (targetSpace) {
-        queryCol = queryCol.where("path", "LIKE", `/${targetSpace}%`);
+        filtered = filtered.filter((p) => p.path?.startsWith(`/${targetSpace}`));
       } else if (scopedPath) {
-        queryCol = queryCol.where("path", "LIKE", `${scopedPath}%`);
+        filtered = filtered.filter((p) => p.path?.startsWith(scopedPath));
       }
 
-      const allPages = await queryCol.all();
-      const authorized = allPages.filter((p) =>
+      const authorized = filtered.filter((p) =>
         isPathAuthorized(p.path, currentUser.groups),
       );
 
@@ -402,7 +391,18 @@ export default defineEventHandler(async (event) => {
             `${p.title || ""} ${p.description || ""} ${p.path}`.toLowerCase();
           return words.some((w) => text.includes(w));
         })
-        .slice(0, 10);
+        .slice(0, 10)
+        .map((p: any) => ({
+          title: p.title,
+          description: p.description,
+          path: p.path,
+          type: p.meta?.type || p.type || undefined,
+          template: p.meta?.template || p.template || undefined,
+          status: p.status,
+          review_before: p.review_before,
+          superseded_by: p.superseded_by,
+          updated: p.updated,
+        }));
 
       return ok({
         content: [

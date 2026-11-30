@@ -108,6 +108,12 @@ const groups = [
         icon: "i-lucide-cpu",
         to: "/spravochnik/modeli",
       },
+      {
+        title: "Шаблоны документов",
+        desc: "Каталог типовых форм, бланков, ТЗ и отчётов с контролем версий",
+        icon: "i-lucide-file-signature",
+        to: "/spravochnik/shablony",
+      },
     ],
   },
 ];

@@ -13,7 +13,12 @@ const isExpired = computed(() => {
   return !isNaN(target.getTime()) && target.getTime() < Date.now()
 })
 
+const isTemplate = computed(() => {
+  return props.page?.meta?.type === 'Template' || props.page?.type === 'Template' || Boolean(props.page?.meta?.template) || Boolean(props.page?.template)
+})
+
 const showBanner = computed(() => {
+  if (isTemplate.value) return false
   return status.value === 'deprecated' || status.value === 'draft' || isExpired.value
 })
 </script>
