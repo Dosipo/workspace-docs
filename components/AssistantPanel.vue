@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from "@ui-sdk/vue/button";
 import AssistantPanelMessages from "./AssistantPanelMessages.vue";
 import AssistantPanelPrompt from "docus/modules/assistant/runtime/components/AssistantPanelPrompt.vue";
 
@@ -67,34 +68,27 @@ defineShortcuts({
         leave-to-class="opacity-0 scale-90 translate-y-2"
       >
         <div v-if="!open" class="fixed bottom-5 right-5 z-40 select-none">
-          <button
-            type="button"
-            class="group flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-default bg-white dark:bg-[#1c1c1c] shadow-md hover:shadow-xl hover:border-default-hover transition-all duration-200 cursor-pointer"
-            title="Спросить ассистента (⌘I)"
-            aria-label="Спросить ассистента (⌘I)"
+          <Button
+            class="group flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-default bg-white dark:bg-[#1c1c1c] hover:border-default-hover transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+            aria-keyshortcuts="Meta+I"
             @click="open = true"
           >
-            <span class="relative flex size-2 shrink-0">
+            <span class="relative flex size-2 shrink-0" aria-hidden="true">
               <span
-                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
+                class="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
               />
               <span
                 class="relative inline-flex rounded-full size-2 bg-emerald-500"
               />
             </span>
-            <UIcon
-              name="i-lucide-sparkles"
-              class="size-4 text-primary shrink-0"
-            />
-            <span class="text-xs font-medium text-highlighted"
-              >Спросить ИИ</span
-            >
+            <span class="text-xs font-medium text-highlighted">Спросить ИИ</span>
             <span
               class="hidden sm:inline-flex items-center gap-0.5 text-[10px] text-muted font-mono bg-muted/60 dark:bg-[#252525] px-1.5 py-0.5 rounded border border-default/40"
+              aria-hidden="true"
             >
               ⌘I
             </span>
-          </button>
+          </Button>
         </div>
       </Transition>
 
@@ -117,12 +111,7 @@ defineShortcuts({
                 ? 'w-[740px] max-w-[calc(100vw-2.5rem)] h-[calc(100vh-4.5rem)]'
                 : 'w-[440px] max-w-[calc(100vw-2.5rem)] h-[600px] max-h-[calc(100vh-4.5rem)]',
           ]"
-          style="
-            box-shadow:
-              0 16px 48px -6px rgba(0, 0, 0, 0.45),
-              0 4px 16px -2px rgba(0, 0, 0, 0.2);
-            opacity: 1 !important;
-          "
+          style="opacity: 1 !important"
         >
           <!-- Header -->
           <div
@@ -149,69 +138,64 @@ defineShortcuts({
 
             <!-- Controls -->
             <div class="flex items-center gap-0.5 shrink-0">
-              <!-- Clear chat -->
-              <UButton
+              <Button
                 v-if="canClear && viewMode !== 'minimized'"
-                icon="i-lucide-trash-2"
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                title="Очистить переписку"
                 aria-label="Очистить переписку"
-                class="text-muted hover:text-highlighted cursor-pointer"
-                @click.stop="clearMessages"
-              />
+                data-agent-confirm="Удаляет всю переписку с ассистентом"
+                class="rounded p-1 text-muted hover:text-highlighted hover:bg-elevated cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+                @click="clearMessages"
+              >
+                <UIcon name="i-lucide-trash-2" class="size-4" aria-hidden="true" />
+              </Button>
 
-              <!-- Expand / Shrink -->
-              <UButton
+              <Button
                 v-if="viewMode !== 'minimized'"
-                :icon="
+                :aria-label="
                   viewMode === 'expanded'
-                    ? 'i-lucide-minimize-2'
-                    : 'i-lucide-maximize-2'
+                    ? 'Уменьшить окно ассистента'
+                    : 'Развернуть окно ассистента'
                 "
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                :title="
-                  viewMode === 'expanded' ? 'Уменьшить окно' : 'Развернуть окно'
-                "
-                :aria-label="
-                  viewMode === 'expanded' ? 'Уменьшить окно' : 'Развернуть окно'
-                "
-                class="text-muted hover:text-highlighted cursor-pointer"
-                @click.stop="toggleExpand"
-              />
+                class="rounded p-1 text-muted hover:text-highlighted hover:bg-elevated cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+                @click="toggleExpand"
+              >
+                <UIcon
+                  :name="
+                    viewMode === 'expanded'
+                      ? 'i-lucide-minimize-2'
+                      : 'i-lucide-maximize-2'
+                  "
+                  class="size-4"
+                  aria-hidden="true"
+                />
+              </Button>
 
-              <!-- Minimize / Restore -->
-              <UButton
-                :icon="
+              <Button
+                :aria-label="
                   viewMode === 'minimized'
-                    ? 'i-lucide-chevron-up'
-                    : 'i-lucide-minus'
+                    ? 'Показать ассистента'
+                    : 'Свернуть ассистента'
                 "
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                :title="viewMode === 'minimized' ? 'Развернуть' : 'Свернуть'"
-                :aria-label="
-                  viewMode === 'minimized' ? 'Развернуть' : 'Свернуть'
-                "
-                class="text-muted hover:text-highlighted cursor-pointer"
-                @click.stop="toggleMinimize"
-              />
+                class="rounded p-1 text-muted hover:text-highlighted hover:bg-elevated cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+                @click="toggleMinimize"
+              >
+                <UIcon
+                  :name="
+                    viewMode === 'minimized'
+                      ? 'i-lucide-chevron-up'
+                      : 'i-lucide-minus'
+                  "
+                  class="size-4"
+                  aria-hidden="true"
+                />
+              </Button>
 
-              <!-- Close -->
-              <UButton
-                icon="i-lucide-x"
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                title="Закрыть"
-                aria-label="Закрыть"
-                class="text-muted hover:text-highlighted cursor-pointer"
-                @click.stop="close"
-              />
+              <Button
+                aria-label="Закрыть ассистента"
+                class="rounded p-1 text-muted hover:text-highlighted hover:bg-elevated cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+                @click="close"
+              >
+                <UIcon name="i-lucide-x" class="size-4" aria-hidden="true" />
+              </Button>
             </div>
           </div>
 

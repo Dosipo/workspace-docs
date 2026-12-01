@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core'
+import { Button } from '@ui-sdk/vue/button'
 
 const props = defineProps<{
   path: string
@@ -61,17 +62,11 @@ async function handleCopy() {
 </script>
 
 <template>
-  <UButton
-    :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
-    :label="copied ? 'Скопировано' : 'Копировать Markdown'"
-    :loading="loading"
-    color="neutral"
-    variant="soft"
-    size="sm"
-    class="font-medium text-xs text-muted hover:text-highlighted transition-colors cursor-pointer"
-    :ui="{
-      leadingIcon: 'size-3.5 text-muted'
-    }"
+  <Button
+    class="inline-flex items-center gap-1.5 rounded-md bg-elevated/60 px-2.5 py-1.5 text-xs text-muted hover:bg-elevated hover:text-highlighted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary data-pending:opacity-60"
     @click="handleCopy"
-  />
+  >
+    <UIcon :name="copied ? 'i-lucide-check' : 'i-lucide-copy'" class="size-3.5" aria-hidden="true" />
+    {{ copied ? 'Скопировано' : 'Копировать Markdown' }}
+  </Button>
 </template>

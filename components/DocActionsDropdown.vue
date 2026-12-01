@@ -1,5 +1,15 @@
 <script setup lang="ts">
 import { useClipboard } from "@vueuse/core";
+import {
+  Menu,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuItemIcon,
+  MenuSeparator,
+  MenuTrigger,
+} from "@ui-sdk/vue/menu";
 import { useSpaces } from "../composables/useSpaces";
 
 const props = defineProps<{
@@ -11,14 +21,14 @@ const { current } = useSpaces();
 const { copy } = useClipboard();
 const toast = useToast();
 
-const isOpen = ref(false);
-const copied = ref(false);
 const loadingCopy = ref(false);
+
+const itemClass =
+  "flex items-center justify-between gap-2 rounded px-2.5 py-2 text-xs text-default cursor-pointer outline-none data-highlighted:bg-elevated data-highlighted:text-highlighted data-pending:opacity-60";
 
 const historyModalRef = ref<any>(null);
 const mcpModalRef = ref<any>(null);
-
-let timer: ReturnType<typeof setTimeout> | null = null;
+const triggerRef = ref<{ $el: HTMLElement } | null>(null);
 
 // Action 1: Copy Markdown with audit tracking
 async function handleCopyMarkdown() {
@@ -42,13 +52,6 @@ async function handleCopyMarkdown() {
     const markdown = await $fetch<string>(rawUrl);
 
     await copy(markdown);
-    copied.value = true;
-    isOpen.value = false;
-
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => {
-      copied.value = false;
-    }, 2000);
 
     toast.add({
       title: "Markdown скопирован",
@@ -72,103 +75,87 @@ async function handleCopyMarkdown() {
 
 // Action 2: Open Git History with audit tracking
 function handleOpenHistory() {
-  isOpen.value = false;
   if (historyModalRef.value) {
-    historyModalRef.value.open();
+    historyModalRef.value.open(triggerRef.value?.$el);
   }
 }
 
 // Action 3: Open MCP Config with audit tracking
 function handleOpenMcp() {
-  isOpen.value = false;
   if (mcpModalRef.value) {
-    mcpModalRef.value.open();
+    mcpModalRef.value.open(triggerRef.value?.$el);
   }
 }
 </script>
 
 <template>
   <div class="relative inline-flex items-center">
-    <!-- Action Dropdown Popover -->
-    <UPopover
-      v-model:open="isOpen"
-      :content="{ side: 'bottom', align: 'end', sideOffset: 6 }"
-    >
-      <UButton
-        color="neutral"
-        variant="soft"
-        size="sm"
-        icon="i-lucide-more-horizontal"
-        trailing-icon="i-lucide-chevron-down"
-        class="cursor-pointer text-xs font-normal"
-        :ui="{ trailingIcon: 'size-3 text-muted shrink-0' }"
+    <Menu>
+      <MenuTrigger
+        ref="triggerRef"
+        class="inline-flex items-center gap-1.5 rounded-md bg-elevated/60 px-2.5 py-1.5 text-xs text-highlighted hover:bg-elevated cursor-pointer focus-visible:outline-2 focus-visible:outline-primary data-open:bg-elevated"
       >
         Действия
-      </UButton>
+        <UIcon name="i-lucide-chevron-down" class="size-3 text-muted shrink-0" aria-hidden="true" />
+      </MenuTrigger>
 
-      <template #content>
-        <div class="w-64 p-1.5 flex flex-col gap-0.5">
-          <div
-            class="px-2.5 py-1 text-[11px] font-medium text-muted uppercase tracking-wider"
-          >
+      <MenuContent
+        side="bottom"
+        align="start"
+        :side-offset="6"
+        class="z-50 w-64 rounded-md border border-default bg-default p-1.5 flex flex-col gap-0.5 focus:outline-none"
+      >
+        <MenuGroup>
+          <MenuGroupLabel class="px-2.5 py-1 text-[11px] text-muted">
             Действия со страницей
-          </div>
+          </MenuGroupLabel>
 
-          <!-- Copy Markdown -->
-          <button
-            type="button"
-            class="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-default hover:text-highlighted hover:bg-elevated/70 transition-colors cursor-pointer text-left"
-            @click="handleCopyMarkdown"
+          <MenuItem
+            value="copy-markdown"
+            :class="itemClass"
+            @select="handleCopyMarkdown"
           >
-            <div class="flex items-center gap-2">
-              <UIcon
-                :name="copied ? 'i-lucide-check' : 'i-lucide-copy'"
-                class="size-4 shrink-0 text-muted"
-                :class="{ 'text-emerald-500': copied }"
-              />
-              <span>{{ copied ? "Скопировано!" : "Копировать Markdown" }}</span>
-            </div>
-            <span class="text-[10px] text-muted font-mono">.md</span>
-          </button>
+            <span class="flex items-center gap-2">
+              <MenuItemIcon>
+                <UIcon name="i-lucide-copy" class="size-4 text-muted" />
+              </MenuItemIcon>
+              Копировать Markdown
+            </span>
+            <span class="text-[10px] text-muted font-mono" aria-hidden="true">.md</span>
+          </MenuItem>
 
-          <!-- Git History & Diff -->
-          <button
-            type="button"
-            class="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-default hover:text-highlighted hover:bg-elevated/70 transition-colors cursor-pointer text-left"
-            @click="handleOpenHistory"
+          <MenuItem
+            value="history"
+            :class="itemClass"
+            @select="handleOpenHistory"
           >
-            <div class="flex items-center gap-2">
-              <UIcon
-                name="i-lucide-history"
-                class="size-4 shrink-0 text-muted"
-              />
-              <span>История изменений</span>
-            </div>
-            <span class="text-[10px] text-muted font-mono">git diff</span>
-          </button>
+            <span class="flex items-center gap-2">
+              <MenuItemIcon>
+                <UIcon name="i-lucide-history" class="size-4 text-muted" />
+              </MenuItemIcon>
+              История изменений
+            </span>
+            <span class="text-[10px] text-muted font-mono" aria-hidden="true">git diff</span>
+          </MenuItem>
+        </MenuGroup>
 
-          <div class="my-1 h-px bg-default/60" />
+        <MenuSeparator class="my-1 h-px bg-default/60" />
 
-          <!-- Connect MCP Server -->
-          <button
-            type="button"
-            class="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs text-default hover:text-highlighted hover:bg-elevated/70 transition-colors cursor-pointer text-left"
-            @click="handleOpenMcp"
-          >
-            <div class="flex items-center gap-2">
-              <UIcon name="i-lucide-bot" class="size-4 shrink-0 text-primary" />
-              <div class="flex flex-col">
-                <span class="font-medium">Подключить в агента</span>
-                <span class="text-[10px] text-muted"
-                  >MCP сервер страницы/раздела</span
-                >
-              </div>
-            </div>
-            <UIcon name="i-lucide-plug" class="size-3.5 text-muted shrink-0" />
-          </button>
-        </div>
-      </template>
-    </UPopover>
+        <MenuItem
+          value="connect-mcp"
+          :class="itemClass"
+          @select="handleOpenMcp"
+        >
+          <span class="flex items-center gap-2">
+            <MenuItemIcon>
+              <UIcon name="i-lucide-plug" class="size-4 text-muted" />
+            </MenuItemIcon>
+            Подключить в агента
+          </span>
+          <span class="text-[10px] text-muted" aria-hidden="true">MCP</span>
+        </MenuItem>
+      </MenuContent>
+    </Menu>
 
     <!-- Modals mounted invisibly and triggered via methods -->
     <DocHistoryModal ref="historyModalRef" :path="path" :title="title">

@@ -70,8 +70,8 @@ const standaloneHeader = computed(() => {
 
       <!-- Grouped sections with refined visual dividers -->
       <section
-        v-for="(group, index) in cleanGroups"
-        :key="index"
+        v-for="group in cleanGroups"
+        :key="group.path"
         class="pt-1.5"
       >
         <div class="px-2.5 py-1.5 flex items-center gap-2.5">

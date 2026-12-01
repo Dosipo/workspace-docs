@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from "@ui-sdk/vue/button";
 import type { ToolUIPart, DynamicToolUIPart, UIMessage } from "ai";
 import { isToolUIPart, isReasoningUIPart, isTextUIPart } from "ai";
 import { isPartStreaming, isToolStreaming } from "@nuxt/ui/utils/ai";
@@ -227,31 +228,26 @@ function formatAnswerBody(text: string): string {
 
 const quickQuestions = [
   {
-    icon: "i-lucide-sparkles",
     label: "Обзор корпоративных ИИ-инструментов",
     query:
       "Сделай краткий обзор всех доступных корпоративных инструментов ИИ: платформа, VSCode, Excel, n8n и Multica.",
   },
   {
-    icon: "i-lucide-cpu",
     label: "Какие модели Claude доступны?",
     query:
       "Какие модели Claude подключены в компании, сколько стоят и какую выбрать под рабочие задачи?",
   },
   {
-    icon: "i-lucide-user-check",
     label: "Как зарегистрироваться в ИИ-платформе?",
     query:
       "Как новому сотруднику зарегистрироваться в корпоративной ИИ-платформе и получить доступ?",
   },
   {
-    icon: "i-lucide-file-spreadsheet",
     label: "Материалы для экспертизы ГКЗ",
     query:
       "Что входит в комплект материалов отчета с подсчетом запасов для ФБУ ГКЗ?",
   },
   {
-    icon: "i-lucide-layers",
     label: "Стадии и гейты ГОК",
     query:
       "Какие стадии и гейты (Gate 0–5) определены стандартом управления проектами ГОК?",
@@ -271,7 +267,7 @@ const quickQuestions = [
         <!-- User message -->
         <div v-if="msg.role === 'user'" class="flex justify-end">
           <div
-            class="max-w-[85%] rounded-xl rounded-tr-xs bg-muted/70 dark:bg-[#222222] border border-default/60 px-3.5 py-2 text-[13.5px] leading-relaxed text-highlighted shadow-2xs"
+            class="max-w-[85%] rounded-xl rounded-tr-xs bg-muted/70 dark:bg-[#222222] border border-default/60 px-3.5 py-2 text-[13.5px] leading-relaxed text-highlighted"
           >
             <template v-for="(part, pIdx) in msg.parts" :key="pIdx">
               <p
@@ -479,23 +475,14 @@ const quickQuestions = [
         <div class="text-xs font-medium text-dimmed px-1 mb-1">
           Быстрые вопросы
         </div>
-        <button
-          v-for="(item, idx) in quickQuestions"
-          :key="idx"
-          type="button"
-          class="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-default bg-muted/20 hover:bg-muted/50 hover:border-default-hover text-xs text-default hover:text-highlighted transition-all text-left group cursor-pointer"
+        <Button
+          v-for="item in quickQuestions"
+          :key="item.label"
+          class="flex items-center px-3 py-2 rounded-lg border border-default bg-muted/20 hover:bg-muted/50 hover:border-default-hover text-xs text-default hover:text-highlighted transition-colors text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
           @click="askQuestion(item.query)"
         >
-          <UIcon
-            :name="item.icon"
-            class="size-4 text-muted group-hover:text-primary shrink-0 transition-colors"
-          />
-          <span class="truncate flex-1">{{ item.label }}</span>
-          <UIcon
-            name="i-lucide-arrow-right"
-            class="size-3 text-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-          />
-        </button>
+          <span class="truncate">{{ item.label }}</span>
+        </Button>
       </div>
     </div>
   </div>

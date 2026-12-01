@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { useSpaces, type Space } from "~/composables/useSpaces";
+import { Button } from "@ui-sdk/vue/button";
+import { Input, InputClear, InputGroup } from "@ui-sdk/vue/input";
+import { useSpaces } from "~/composables/useSpaces";
 
 const { spaces, current, clusters } = useSpaces();
 const search = ref("");
@@ -34,33 +36,28 @@ function selectSpace() {
 <template>
   <div class="flex items-center">
     <!-- Switcher Trigger Button in Header -->
-    <UButton
-      color="neutral"
-      variant="soft"
-      size="sm"
-      class="group font-medium text-xs sm:text-sm text-highlighted bg-elevated/80 hover:bg-elevated px-3 py-1.5 rounded-lg border border-default shadow-2xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
-      :aria-label="`Текущий раздел: ${current?.label || 'Выбрать раздел'}`"
+    <Button
+      class="group inline-flex items-center gap-2 shrink-0 cursor-pointer rounded-lg border border-default bg-elevated/80 px-3 py-1.5 text-xs sm:text-sm font-medium text-highlighted hover:bg-elevated transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+      :aria-label="`Сменить раздел. Текущий: ${current?.label || 'не выбран'}`"
       @click="isOpen = true"
     >
-      <UIcon
-        name="i-lucide-layers"
-        class="size-4 text-muted group-hover:text-highlighted shrink-0 transition-colors"
-      />
-      <span class="truncate max-w-40 sm:max-w-64 font-medium">
+      <span class="truncate max-w-40 sm:max-w-64">
         {{ current?.label || "Выбрать раздел" }}
       </span>
       <UIcon
         name="i-lucide-chevron-down"
-        class="size-3.5 text-muted group-hover:text-highlighted shrink-0 transition-transform"
+        class="size-3.5 text-muted group-hover:text-highlighted shrink-0"
+        aria-hidden="true"
       />
-    </UButton>
+    </Button>
 
     <!-- Centered Modal Dialog -->
     <UModal
       v-model:open="isOpen"
+      title="Выбор раздела"
       :ui="{
         content:
-          'sm:max-w-2xl p-0 overflow-hidden shadow-2xl rounded-xl border border-default bg-white dark:bg-[#161616]',
+          'sm:max-w-2xl p-0 overflow-hidden shadow-none rounded-xl border border-default bg-white dark:bg-[#161616]',
       }"
     >
       <template #content>
@@ -69,27 +66,24 @@ function selectSpace() {
           <div
             class="p-3.5 sm:p-4 border-b border-default bg-muted/15 shrink-0"
           >
-            <div class="relative">
-              <UIcon
-                name="i-lucide-search"
-                class="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted pointer-events-none"
-              />
-              <input
+            <InputGroup
+              class="flex items-center rounded-lg border border-default bg-default focus-within:ring-1 focus-within:ring-primary"
+            >
+              <Input
                 v-model="search"
-                type="text"
+                type="search"
+                aria-label="Поиск раздела"
                 autofocus
-                placeholder="Поиск по разделам (название или описание)..."
-                class="w-full pl-10 pr-9 py-2 text-xs sm:text-sm bg-default border border-default rounded-lg text-highlighted placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-primary"
+                placeholder="Название или описание раздела"
+                class="flex-1 min-w-0 bg-transparent px-3 py-2 text-xs sm:text-sm text-highlighted placeholder:text-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
-              <button
-                v-if="search"
-                type="button"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted hover:text-highlighted cursor-pointer"
-                @click="search = ''"
+              <InputClear
+                aria-label="Очистить поиск раздела"
+                class="mr-2 rounded px-1.5 text-xs text-muted hover:text-highlighted cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
               >
-                ✕
-              </button>
-            </div>
+                <span aria-hidden="true">✕</span>
+              </InputClear>
+            </InputGroup>
           </div>
 
           <!-- Clusters & Spaces list/grid -->
@@ -120,7 +114,7 @@ function selectSpace() {
                   v-for="space in cluster.items"
                   :key="space.id"
                   :to="space.to"
-                  class="group p-3.5 sm:p-4 rounded-lg border text-left transition-all flex flex-col justify-between cursor-pointer"
+                  class="group p-3.5 sm:p-4 rounded-lg border text-left transition-colors flex flex-col justify-between cursor-pointer"
                   :class="[
                     space.id === current?.id
                       ? 'border-primary/60 bg-elevated/70'

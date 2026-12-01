@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from '@ui-sdk/vue/button'
 // Welcome page: example questions that open the Docus assistant with the question prefilled.
 const props = defineProps<{ questions?: string[] }>()
 
@@ -27,15 +28,14 @@ const items = computed(() => props.questions?.length
       v-if="isEnabled"
       class="mt-3 flex flex-wrap gap-2"
     >
-      <UButton
+      <Button
         v-for="q in items"
         :key="q"
-        :label="q"
-        color="neutral"
-        variant="soft"
-        size="sm"
+        class="inline-flex items-center gap-1.5 rounded-md bg-elevated/60 px-2.5 py-1.5 text-xs text-default hover:bg-elevated hover:text-highlighted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary data-pending:opacity-60"
         @click="open(q, true)"
-      />
+      >
+        {{ q }}
+      </Button>
     </div>
     <p
       v-else

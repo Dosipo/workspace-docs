@@ -1,5 +1,5 @@
 <template>
-  <div class="section-banner" role="banner">
+  <div class="section-banner">
     <Icon v-if="icon" :name="icon" class="section-banner__icon" aria-hidden="true" />
     <div class="section-banner__body">
       <p class="section-banner__title">{{ title }}</p>

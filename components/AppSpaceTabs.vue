@@ -52,13 +52,13 @@ onMounted(() => {
           ? [
               'rounded-md px-3 py-2 text-sm',
               space.id === current?.id
-                ? 'bg-elevated font-semibold text-highlighted'
+                ? 'bg-elevated font-medium text-highlighted'
                 : 'text-muted hover:bg-muted/50 hover:text-highlighted'
             ]
           : [
               'inline-flex items-center px-2 sm:px-2.5 border-b-2',
               space.id === current?.id
-                ? 'border-primary text-highlighted font-semibold -mb-px'
+                ? 'border-primary text-highlighted font-medium -mb-px'
                 : 'border-transparent text-muted hover:border-default hover:text-highlighted'
             ]
       ]"

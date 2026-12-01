@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Button } from "@ui-sdk/vue/button";
 const props = defineProps<{
   path: string;
   title?: string;
@@ -102,7 +103,17 @@ function backToList() {
   commitDetail.value = null;
 }
 
-function openModal() {
+let returnFocusTo: HTMLElement | null = null;
+
+function restoreFocus(event: Event) {
+  if (!returnFocusTo?.isConnected) return;
+  event.preventDefault();
+  returnFocusTo.focus();
+  returnFocusTo = null;
+}
+
+function openModal(returnTo?: HTMLElement | Event) {
+  returnFocusTo = returnTo instanceof HTMLElement ? returnTo : null;
   isOpen.value = true;
   selectedCommit.value = null;
   commitDetail.value = null;
@@ -116,25 +127,23 @@ defineExpose({ open: openModal });
   <div>
     <!-- Trigger Button (can be wrapped or triggered programmatically) -->
     <slot :open="openModal">
-      <UButton
-        variant="ghost"
-        color="neutral"
-        size="xs"
-        icon="i-lucide-history"
-        class="text-xs text-muted hover:text-highlighted cursor-pointer px-2 py-1"
+      <Button
+        class="rounded px-2 py-1 text-xs text-muted hover:text-highlighted cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
         @click="openModal"
       >
         История изменений
-      </UButton>
+      </Button>
     </slot>
 
     <!-- Modal Dialog -->
     <UModal
       v-model:open="isOpen"
+      :content="{ onCloseAutoFocus: restoreFocus }"
+      title="История изменений страницы"
       :ui="{
         overlay: 'fixed inset-0 bg-black/60 backdrop-blur-xs z-50',
         content:
-          'sm:max-w-2xl lg:max-w-3xl p-0 overflow-hidden shadow-2xl rounded-xl border border-default bg-white dark:bg-[#161616] z-50',
+          'sm:max-w-2xl lg:max-w-3xl p-0 overflow-hidden rounded-xl border border-default bg-white dark:bg-[#161616] z-50',
       }"
     >
       <template #content>
@@ -144,37 +153,29 @@ defineExpose({ open: openModal });
             class="flex items-center justify-between p-4 border-b border-default bg-muted/15 shrink-0"
           >
             <div class="flex items-center gap-2">
-              <UButton
+              <Button
                 v-if="selectedCommit"
-                variant="ghost"
-                color="neutral"
-                size="xs"
-                icon="i-lucide-arrow-left"
-                class="cursor-pointer -ml-1 mr-1 text-muted hover:text-highlighted"
+                aria-label="К списку изменений"
+                class="-ml-1 mr-1 rounded p-1 text-muted hover:text-highlighted hover:bg-elevated cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
                 @click="backToList"
-              />
-              <UIcon
-                :name="
-                  selectedCommit ? 'i-lucide-git-branch' : 'i-lucide-history'
-                "
-                class="size-4 text-primary"
-              />
-              <h3 class="text-sm font-medium text-highlighted">
+              >
+                <UIcon name="i-lucide-arrow-left" class="size-4" aria-hidden="true" />
+              </Button>
+              <h2 class="text-sm font-medium text-highlighted">
                 {{
                   selectedCommit
                     ? `Изменения в коммите ${selectedCommit}`
                     : "История изменений страницы"
                 }}
-              </h3>
+              </h2>
             </div>
-            <UButton
-              color="neutral"
-              variant="ghost"
-              icon="i-lucide-x"
-              size="xs"
-              class="cursor-pointer"
+            <Button
+              aria-label="Закрыть"
+              class="rounded p-1 text-muted hover:text-highlighted hover:bg-elevated cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
               @click="isOpen = false"
-            />
+            >
+              <UIcon name="i-lucide-x" class="size-4" aria-hidden="true" />
+            </Button>
           </div>
 
           <!-- Body -->
@@ -256,7 +257,7 @@ defineExpose({ open: openModal });
                   >
                     <div
                       v-for="(line, idx) in commitDetail.diffLines"
-                      :key="idx"
+                      :key="`${commitDetail.hash}:${idx}`"
                       class="flex items-stretch text-[12px] leading-5 font-mono"
                       :class="[
                         line.type === 'add'
@@ -286,7 +287,7 @@ defineExpose({ open: openModal });
 
                       <!-- Marker +/- -->
                       <span
-                        class="w-6 px-1.5 py-0.5 text-center select-none font-bold shrink-0"
+                        class="w-6 px-1.5 py-0.5 text-center select-none font-medium shrink-0"
                         :class="
                           line.type === 'add'
                             ? 'text-emerald-600 dark:text-emerald-400'
@@ -365,11 +366,10 @@ defineExpose({ open: openModal });
                 </div>
 
                 <div v-else class="space-y-2">
-                  <button
+                  <Button
                     v-for="commit in historyData.commits"
                     :key="commit.hash"
-                    type="button"
-                    class="w-full p-3 rounded-lg border border-default bg-elevated/40 hover:bg-elevated hover:border-default/80 text-left transition-all flex flex-col gap-1.5 cursor-pointer group"
+                    class="w-full p-3 rounded-lg border border-default bg-elevated/40 hover:bg-elevated hover:border-default/80 text-left transition-colors flex flex-col gap-1.5 cursor-pointer group focus-visible:outline-2 focus-visible:outline-primary"
                     @click="selectCommit(commit.hash)"
                   >
                     <div
@@ -420,7 +420,7 @@ defineExpose({ open: openModal });
                     >
                       {{ commit.message }}
                     </p>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </template>

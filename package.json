@@ -11,7 +11,9 @@
     "test:okf-yaml": "node scripts/test-okf-yaml.mjs",
     "test:okf-actor": "node scripts/test-okf-actor.mjs",
     "viz:check": "node layers/docus-viz/scripts/check.ts content",
-    "viz:test": "node layers/docus-viz/scripts/test-all.ts"
+    "viz:test": "node layers/docus-viz/scripts/test-all.ts",
+    "test": "vitest run",
+    "typecheck": "nuxi typecheck"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.94",
@@ -21,6 +23,8 @@
     "@turf/helpers": "^7.4.0",
     "@turf/length": "^7.4.0",
     "@turf/nearest-point-on-line": "^7.4.0",
+    "@ui-sdk/core": "^0.1.0-beta.23",
+    "@ui-sdk/vue": "^0.1.0-beta.23",
     "@vue-flow/controls": "^1.1.3",
     "@vue-flow/core": "^1.48.2",
     "maplibre-gl": "^6.16.0",
@@ -29,8 +33,14 @@
   "devDependencies": {
     "@iconify-json/heroicons": "^1.2.0",
     "@iconify-json/logos": "^1.2.18",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/vue": "^8.1.0",
+    "@vitejs/plugin-vue": "^6.0.11",
     "docus": "^5.0.0",
-    "nuxt": "^4.0.0"
+    "jsdom": "^29.1.1",
+    "nuxt": "^4.0.0",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.3.14"
   },
   "overrides": {
     "nuxt-agent-discovery": "0.8.1"

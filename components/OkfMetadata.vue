@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core'
+import { Button } from '@ui-sdk/vue/button'
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/vue/collapsible'
 import { serializeOkfFields } from '../lib/okf-yaml.js'
 import { groupActors, parseActor, ACTOR_LABELS } from '../lib/okf-actor.js'
 import {
@@ -104,7 +106,7 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
     aria-label="О странице"
   >
     <h2
-      class="mb-3 flex items-center gap-2 text-sm font-semibold text-muted"
+      class="mb-3 flex items-center gap-2 text-sm font-medium text-muted"
     >
       <UIcon
         name="i-lucide-info"
@@ -234,8 +236,8 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
         <dd :class="VALUE">
           <ul class="grid w-full gap-1">
             <li
-              v-for="(source, i) in view.sources"
-              :key="i"
+              v-for="source in view.sources"
+              :key="`${source.type}:${source.href ?? source.title}`"
               class="flex min-w-0 flex-wrap items-center gap-x-2"
             >
               <UIcon
@@ -330,36 +332,27 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
       </div>
     </dl>
 
-    <UCollapsible
+    <Collapsible
       v-model:open="yamlOpen"
       class="mt-3"
     >
-      <UButton
-        variant="link"
-        color="neutral"
-        size="sm"
-        icon="i-lucide-code"
-        :label="yamlOpen ? 'Скрыть YAML' : 'Показать YAML'"
-        class="px-0 text-muted hover:text-highlighted"
-        :ui="{ leadingIcon: 'size-4' }"
-      />
+      <CollapsibleTrigger
+        class="rounded-sm text-sm text-muted hover:text-highlighted cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        {{ yamlOpen ? 'Скрыть YAML' : 'Показать YAML' }}
+      </CollapsibleTrigger>
 
-      <template #content>
-        <div class="pt-2">
-          <pre class="overflow-x-auto rounded-md border border-default bg-muted px-4 py-3 font-mono text-xs/relaxed text-default"><code>{{ yamlContent }}</code></pre>
-          <UButton
-            v-if="isSupported"
-            class="mt-2"
-            size="xs"
-            color="neutral"
-            variant="outline"
-            :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
-            :label="copied ? 'Скопировано' : 'Копировать'"
-            @click="copy(yamlContent)"
-          />
-        </div>
-      </template>
-    </UCollapsible>
+      <CollapsiblePanel class="pt-2">
+        <pre class="overflow-x-auto rounded-md border border-default bg-muted px-4 py-3 font-mono text-xs/relaxed text-default"><code>{{ yamlContent }}</code></pre>
+        <Button
+          v-if="isSupported"
+          class="mt-2 rounded-md border border-default px-2 py-1 text-xs text-default hover:bg-elevated cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+          @click="copy(yamlContent)"
+        >
+          {{ copied ? 'YAML скопирован' : 'Копировать YAML' }}
+        </Button>
+      </CollapsiblePanel>
+    </Collapsible>
   </section>
 </template>
 

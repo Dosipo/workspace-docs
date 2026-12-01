@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core'
+import { Button } from '@ui-sdk/vue/button'
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/vue/collapsible'
 
 const props = defineProps<{
   page: Record<string, any>
@@ -34,6 +36,7 @@ const templateData = computed(() => {
 })
 
 const showHistory = ref(false)
+const actionClass = 'inline-flex items-center gap-1.5 rounded border border-default/60 bg-default/40 px-2 py-1 text-xs text-highlighted hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary data-pending:opacity-60'
 const copied = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -89,7 +92,7 @@ async function copyTemplateMarkdown() {
 <template>
   <div
     v-if="isTemplate"
-    class="mb-8 rounded-lg border border-default/70 bg-muted/10 p-5 text-sm transition-all"
+    class="mb-8 rounded-lg border border-default/70 bg-muted/10 p-5 text-sm"
   >
     <!-- Top row: Status, Type and Version -->
     <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-default/40">
@@ -103,8 +106,7 @@ async function copyTemplateMarkdown() {
         </span>
 
         <!-- Template badge -->
-        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-muted/20 text-muted border border-default/50">
-          <UIcon name="i-lucide-file-signature" class="size-3.5 text-muted" />
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-muted/20 text-muted border border-default/50">
           Шаблон документа
         </span>
 
@@ -161,65 +163,57 @@ async function copyTemplateMarkdown() {
       </div>
     </div>
 
-    <!-- Actions toolbar -->
-    <div class="mt-4 pt-3 border-t border-default/40 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Copy Markdown template button -->
-        <UButton
-          size="xs"
-          variant="soft"
-          color="neutral"
-          icon="i-lucide-copy"
-          :label="copied ? 'Скопировано' : 'Скопировать разметку'"
-          @click="copyTemplateMarkdown"
-        />
+    <Collapsible v-model:open="showHistory" class="mt-4 pt-3 border-t border-default/40">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <Button
+            :class="actionClass"
+            @click="copyTemplateMarkdown"
+          >
+            <UIcon name="i-lucide-copy" class="size-3.5" aria-hidden="true" />
+            {{ copied ? 'Скопировано' : 'Скопировать разметку' }}
+          </Button>
 
-        <!-- Download original file if available -->
-        <UButton
-          v-if="templateData.downloadUrl"
-          size="xs"
-          variant="outline"
-          color="neutral"
-          icon="i-lucide-download"
-          :label="templateData.downloadName"
-          :to="templateData.downloadUrl"
-          target="_blank"
-        />
-      </div>
+          <a
+            v-if="templateData.downloadUrl"
+            :href="templateData.downloadUrl"
+            target="_blank"
+            rel="noopener"
+            :class="actionClass"
+          >
+            <UIcon name="i-lucide-download" class="size-3.5" aria-hidden="true" />
+            {{ templateData.downloadName }}
+          </a>
+        </div>
 
-      <!-- Toggle version history -->
-      <UButton
-        v-if="templateData.history.length"
-        size="xs"
-        variant="ghost"
-        color="neutral"
-        :icon="showHistory ? 'i-lucide-chevron-up' : 'i-lucide-history'"
-        :label="showHistory ? 'Скрыть историю' : `История версий (${templateData.history.length})`"
-        @click="showHistory = !showHistory"
-      />
-    </div>
-
-    <!-- History Accordion -->
-    <div
-      v-if="showHistory && templateData.history.length"
-      class="mt-3.5 pt-3 border-t border-default/30 space-y-2.5"
-    >
-      <div class="text-xs font-medium text-muted">
-        Хронология редакций шаблона:
-      </div>
-
-      <div class="space-y-2">
-        <div
-          v-for="item in templateData.history"
-          :key="item.version"
-          class="flex items-start justify-between gap-3 p-2.5 rounded border border-default/40 bg-default/20 text-xs"
+        <CollapsibleTrigger
+          v-if="templateData.history.length"
+          :class="actionClass"
         >
-          <div class="space-y-1 min-w-0">
-            <div class="flex items-center gap-2">
+          История версий ({{ templateData.history.length }})
+          <span aria-hidden="true" class="text-muted">{{ showHistory ? '▴' : '▾' }}</span>
+        </CollapsibleTrigger>
+      </div>
+
+      <CollapsiblePanel
+        v-if="templateData.history.length"
+        class="mt-3.5 pt-3 border-t border-default/30 space-y-2.5"
+      >
+        <div class="text-xs text-muted">
+          Хронология редакций
+        </div>
+
+        <ol class="space-y-2">
+          <li
+            v-for="item in templateData.history"
+            :key="item.version"
+            class="p-2.5 rounded border border-default/40 bg-default/20 text-xs space-y-1"
+          >
+            <div class="flex flex-wrap items-center gap-2">
               <span class="font-medium text-highlighted">
                 v{{ item.version }}
               </span>
-              <span v-if="item.version === templateData.version" class="text-[10px] px-1.5 py-0.2 rounded bg-success/15 text-success-highlighted border border-success/30 font-medium">
+              <span v-if="item.version === templateData.version" class="text-[10px] px-1.5 rounded bg-success/10 text-success-highlighted border border-success/30">
                 текущая
               </span>
               <span v-if="item.date" class="text-muted">
@@ -229,12 +223,12 @@ async function copyTemplateMarkdown() {
                 ({{ item.author }})
               </span>
             </div>
-            <p v-if="item.summary || item.comment" class="text-muted leading-relaxed">
+            <p v-if="item.summary || item.comment" class="my-0 text-muted leading-relaxed">
               {{ item.summary || item.comment }}
             </p>
-          </div>
-        </div>
-      </div>
-    </div>
+          </li>
+        </ol>
+      </CollapsiblePanel>
+    </Collapsible>
   </div>
 </template>
