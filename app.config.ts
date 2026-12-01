@@ -34,14 +34,6 @@ export default defineAppConfig({
     title: 'База знаний Ареал Девелопмент',
     description: 'Единая база знаний Ареал Девелопмент для сотрудников и ИИ-агентов',
     socials: {},
-    github: {
-      owner: 'Dosipo',
-      repo: 'workspace-docs',
-      branch: 'main',
-      root: 'content',
-      edit: true,
-      contributors: false
-    },
     aside: {
       level: 0,
       collapsed: false,
