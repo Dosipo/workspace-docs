@@ -57,7 +57,7 @@ template:
   purpose: "Для чего предназначен шаблон"
   effective_from: "2026-11-30"
   review_before: "2027-11-30"
-  status: active
+  status: stable
   history:
     - version: "1.0"
       date: "2026-11-30"
