@@ -1,163 +1,12 @@
+import { SPACES } from './lib/spaces'
+
 export default defineAppConfig({
-  // AREA-145: right-hand table of contents title (Docus toc.title)
-  // AREA-180 (GitHub #38): links to corporate services — the single source.
-  // Docus renders them under the right-hand TOC; components/AppSidebar.vue reads the same list
-  // for the left sidebar (desktop) and the mobile menu.
-  // Spaces catalog (Stripe/AWS-style Space Switcher).
-  // Scalable to dozens of sections grouped by clusters.
-  spaces: [
-    // --- Cluster 1: IT и ИИ ---
-    {
-      id: 'ai',
-      label: 'ИИ и агенты',
-      cluster: 'IT и ИИ',
-      description: 'Платформа, корпоративный ассистент, промпты, каталог моделей и регламенты',
-      access: { class: 'internal', groups: ['all'] },
-      paths: ['/nachalo-raboty', '/instrumenty', '/praktiki', '/spravochnik', '/faq', '/komanda'],
-      to: '/nachalo-raboty/introduction'
-    },
-    {
-      id: 'devops',
-      label: 'DevOps и кластер',
-      cluster: 'IT и ИИ',
-      description: 'Кластер Kubernetes, SeaweedFS, Harbor, PostgreSQL и сетевая инфраструктура',
-      access: { class: 'internal', groups: ['it-platform', 'management'] },
-      paths: ['/devops-arhitektura'],
-      to: '/devops-arhitektura'
-    },
-    {
-      id: 'vibe',
-      label: 'Вайб-кодинг',
-      cluster: 'IT и ИИ',
-      description: 'Разработка с ИИ-агентами: VSCode, Claude Code, Git, SSH и терминал',
-      access: { class: 'internal', groups: ['it-platform', 'engineering'] },
-      paths: ['/instrumenty/vayb-koding'],
-      to: '/instrumenty/vayb-koding'
-    },
-    {
-      id: 'n8n',
-      label: 'Автоматизация n8n',
-      cluster: 'IT и ИИ',
-      description: 'Сценарии интеграций, вебхуки, базы данных и фоновые процессы',
-      access: { class: 'internal', groups: ['it-platform', 'management'] },
-      paths: ['/instrumenty/n8n'],
-      to: '/instrumenty/n8n'
-    },
-
-    // --- Cluster 2: Недра и производство ---
-    {
-      id: 'grr',
-      label: 'Геологоразведка (ГРР)',
-      cluster: 'Недра и производство',
-      description: 'Стадии работ, колонковое бурение, документация керна, ТЭО кондиций и ГКЗ',
-      access: { class: 'internal', groups: ['engineering', 'management'] },
-      paths: ['/grr'],
-      to: '/grr'
-    },
-    {
-      id: 'dobycha',
-      label: 'Проекты добычи и ГОК',
-      cluster: 'Недра и производство',
-      description: 'Стандарты управления проектами ГОК, стадийность Gates 0-5 и реестр активов',
-      access: { class: 'restricted', groups: ['engineering', 'management'] },
-      paths: ['/proekty-dobychi'],
-      to: '/proekty-dobychi'
-    },
-    {
-      id: 'survey',
-      label: 'Маркшейдерия и БПЛА',
-      cluster: 'Недра и производство',
-      description: 'Аэрофотосъемка, лазерное сканирование, подсчет объемов выемки и насыпей',
-      access: { class: 'internal', groups: ['engineering', 'management'] },
-      paths: ['/proekty-dobychi/reestr-proektov'],
-      to: '/proekty-dobychi/reestr-proektov'
-    },
-    {
-      id: 'safety',
-      label: 'Промбезопасность и ОТ',
-      cluster: 'Недра и производство',
-      description: 'Регламенты Ростехнадзора, наряды-допуски, СИЗ и производственный контроль',
-      access: { class: 'internal', groups: ['all'] },
-      paths: ['/safety'],
-      to: '/safety'
-    },
-
-    // --- Cluster 3: Инжиниринг и стройка ---
-    {
-      id: 'design',
-      label: 'Проектирование и ГГЭ',
-      cluster: 'Инжиниринг и стройка',
-      description: 'Стадия П по ПП РФ № 87, Главгосэкспертиза, технологические решения и ООС',
-      access: { class: 'internal', groups: ['engineering', 'management'] },
-      paths: ['/proekty-dobychi/etapy-stroitelstva'],
-      to: '/proekty-dobychi/etapy-stroitelstva'
-    },
-    {
-      id: 'smr',
-      label: 'Строительный контроль',
-      cluster: 'Инжиниринг и стройка',
-      description: 'Управление подрядчиками, суточный мониторинг СМР, акты КС-2 и КС-3',
-      access: { class: 'internal', groups: ['engineering', 'management'] },
-      paths: ['/proekty-dobychi/gok-standart'],
-      to: '/proekty-dobychi/gok-standart'
-    },
-    {
-      id: 'estimates',
-      label: 'Сметы и расценки',
-      cluster: 'Инжиниринг и стройка',
-      description: 'Единичные расценки, сметные нормативы, проверка достоверности стоимости',
-      access: { class: 'restricted', groups: ['finance', 'management'] },
-      paths: ['/instrumenty/excel'],
-      to: '/instrumenty/excel'
-    },
-    {
-      id: 'equipment',
-      label: 'Горная техника и ТОиР',
-      cluster: 'Инжиниринг и стройка',
-      description: 'Дробильно-сортировочные комплексы, карьерные самосвалы и графики ТОиР',
-      access: { class: 'internal', groups: ['engineering', 'management'] },
-      paths: ['/instrumenty/ii-platforma'],
-      to: '/instrumenty/ii-platforma'
-    },
-
-    // --- Cluster 4: Корпоративное и стандарты ---
-    {
-      id: 'norms',
-      label: 'ГОСТ, СП и СТО',
-      cluster: 'Корпоративное и стандарты',
-      description: 'Единый реестр нормативно-технической документации, строительных ГОСТ и СП для ГРР',
-      access: { class: 'open', groups: ['all'] },
-      paths: ['/normativy'],
-      to: '/normativy'
-    },
-    {
-      id: 'contracts',
-      label: 'Договоры и закупки',
-      cluster: 'Корпоративное и стандарты',
-      description: 'Типовые формы договоров подряда, поставки оборудования и соглашений NDA',
-      access: { class: 'restricted', groups: ['legal', 'management'] },
-      paths: ['/komanda/uslugi'],
-      to: '/komanda/uslugi'
-    },
-    {
-      id: 'hr',
-      label: 'Кадры и онбординг',
-      cluster: 'Корпоративное и стандарты',
-      description: 'Организационная структура, должностные роли, адаптация и регламенты',
-      access: { class: 'internal', groups: ['all'] },
-      paths: ['/komanda/sostav'],
-      to: '/komanda/sostav'
-    },
-    {
-      id: 'research',
-      label: 'Рынок и аналитика',
-      cluster: 'Корпоративное и стандарты',
-      description: 'Динамика цен на металлы, отраслевые обзоры и дайджесты рынков',
-      access: { class: 'internal', groups: ['all'] },
-      paths: ['/spravochnik/modeli'],
-      to: '/spravochnik/modeli'
-    }
-  ],
+  spaces: SPACES,
+  repo: {
+    label: 'GitLab',
+    url: 'https://gitlab.arealdev.ru/Dosipo/areal-development-knowledgebase',
+    branch: 'staging',
+  },
   toc: {
     title: 'На этой странице',
     bottom: {
@@ -182,8 +31,8 @@ export default defineAppConfig({
   },
   docus: {
     locale: 'ru',
-    title: 'База знаний ИИ Ареал',
-    description: 'Центральная база знаний по корпоративным ИИ-инструментам для команды и агентов',
+    title: 'База знаний Ареал Девелопмент',
+    description: 'Единая база знаний Ареал Девелопмент для сотрудников и ИИ-агентов',
     socials: {},
     github: {
       owner: 'Dosipo',
@@ -303,11 +152,11 @@ export default defineAppConfig({
     }
   },
   header: {
-    title: 'База знаний ИИ Ареал',
+    title: 'База знаний Ареал Девелопмент',
     logo: {
       light: '/logo-light.svg',
       dark: '/logo-dark.svg',
-      alt: 'База знаний ИИ Ареал',
+      alt: 'База знаний Ареал Девелопмент',
     },
   },
   assistant: {

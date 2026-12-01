@@ -12,7 +12,7 @@
         <line x1="16" y1="17" x2="24" y2="25" stroke="var(--background)" stroke-width="3" stroke-linecap="round"/>
       </svg>
     </span>
-    <span class="site-logo__text">База знаний</span>
+    <span class="site-logo__text">База знаний<span class="site-logo__org"> Ареал Девелопмент</span></span>
   </div>
 </template>
 
@@ -36,8 +36,17 @@
 
 .site-logo__text {
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--foreground);
   line-height: 1.2;
+}
+.site-logo__org {
+  color: var(--ui-text-muted);
+}
+
+@media (max-width: 639px) {
+  .site-logo__org {
+    display: none;
+  }
 }
 </style>

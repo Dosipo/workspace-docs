@@ -1,5 +1,6 @@
 import type { H3Event } from 'h3'
 import { getCookie, getHeader } from 'h3'
+import { SPACES, matchSpace } from '../../lib/spaces'
 
 export interface AuthUser {
   id: string
@@ -45,63 +46,12 @@ export function expandRoles(groups: string[]): Set<string> {
   return result
 }
 
-// Default spaces policy registry (mirrors app.config.ts)
-export const DEFAULT_SPACES_POLICY: SpacePolicy[] = [
-  {
-    id: 'ai',
-    label: 'ИИ и агенты',
-    paths: ['/nachalo-raboty', '/instrumenty', '/praktiki', '/spravochnik', '/komanda'],
-    access: { class: 'internal', groups: ['all'] }
-  },
-  {
-    id: 'devops',
-    label: 'DevOps и кластер',
-    paths: ['/devops-arhitektura'],
-    access: { class: 'internal', groups: ['it-platform', 'management'] }
-  },
-  {
-    id: 'vibe',
-    label: 'Вайб-кодинг',
-    paths: ['/instrumenty/vayb-koding'],
-    access: { class: 'internal', groups: ['it-platform', 'engineering'] }
-  },
-  {
-    id: 'n8n',
-    label: 'Автоматизация n8n',
-    paths: ['/instrumenty/n8n'],
-    access: { class: 'internal', groups: ['it-platform', 'management'] }
-  },
-  {
-    id: 'grr',
-    label: 'Геологоразведка (ГРР)',
-    paths: ['/grr'],
-    access: { class: 'internal', groups: ['engineering', 'management'] }
-  },
-  {
-    id: 'dobycha',
-    label: 'Проекты добычи и ГОК',
-    paths: ['/proekty-dobychi'],
-    access: { class: 'restricted', groups: ['engineering', 'management'] }
-  },
-  {
-    id: 'estimates',
-    label: 'Сметы и расценки',
-    paths: ['/proekty-dobychi/smety'],
-    access: { class: 'restricted', groups: ['finance', 'management'] }
-  },
-  {
-    id: 'contracts',
-    label: 'Договоры и закупки',
-    paths: ['/komanda/uslugi'],
-    access: { class: 'restricted', groups: ['legal', 'management'] }
-  },
-  {
-    id: 'norms',
-    label: 'ГОСТ, СП и СТО',
-    paths: ['/spravochnik/okf'],
-    access: { class: 'open', groups: ['all'] }
-  }
-]
+export const DEFAULT_SPACES_POLICY: SpacePolicy[] = SPACES.map(({ id, label, paths, access }) => ({
+  id,
+  label,
+  paths,
+  access,
+}))
 
 /**
  * Resolve user from event context (cookies, authorization header or dev override)
@@ -189,10 +139,7 @@ export function isPathAuthorized(
   // Normalize path
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
 
-  // Find the most specific space matching this path
-  const matchedSpace = spaces.find(space =>
-    space.paths.some(p => normalizedPath === p || normalizedPath.startsWith(`${p}/`))
-  )
+  const matchedSpace = matchSpace(normalizedPath, spaces)
 
   // If no restricted space matches, path is generally accessible
   if (!matchedSpace) return true

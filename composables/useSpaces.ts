@@ -1,18 +1,7 @@
 import type { ContentNavigationItem } from '@nuxt/content'
+import { CLUSTERS, matchSpace, type Space } from '~/lib/spaces'
 
-export interface Space {
-  id: string
-  label: string
-  description?: string
-  cluster?: string
-  icon?: string
-  access?: {
-    class?: 'open' | 'internal' | 'restricted'
-    groups?: string[]
-  }
-  paths: string[]
-  to?: string
-}
+export type { Space }
 
 const isWithin = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
 
@@ -22,58 +11,51 @@ export function useSpaces() {
   const navigation = inject<Ref<ContentNavigationItem[] | null | undefined>>('navigation', ref([]))
   const { canAccess } = useUser()
 
-  // Spaces list filtered by user's access rights
   const spaces = computed<Space[]>(() =>
-    ((appConfig.spaces as Space[] | undefined) || [])
-      .filter(space => canAccess(space))
-      .map(space => ({
-        ...space,
-        to: space.to || space.paths[0] || '/'
-      }))
+    ((appConfig.spaces as Space[] | undefined) || []).filter(space => canAccess(space)),
   )
 
-  // Find space matching the current route path
-  const current = computed<Space | undefined>(() => {
-    return spaces.value.find(space => space.paths.some(root => isWithin(route.path, root))) || spaces.value[0]
-  })
+  const activeSpaces = computed(() => spaces.value.filter(space => space.status === 'active'))
 
-  // Group spaces by cluster (e.g. "Недра и производство", "IT и ИИ")
-  const clusters = computed(() => {
-    const map = new Map<string, Space[]>()
-    for (const space of spaces.value) {
-      const cluster = space.cluster || 'Другие разделы'
-      if (!map.has(cluster)) {
-        map.set(cluster, [])
-      }
-      map.get(cluster)!.push(space)
-    }
-    return Array.from(map.entries()).map(([name, items]) => ({
-      name,
-      items
-    }))
-  })
+  const current = computed<Space | undefined>(() => matchSpace(route.path, spaces.value))
 
-  // Navigation tree for the active space only
-  const roots = computed(() => {
-    const space = current.value
-    if (!space) return navigation.value || []
+  const clusters = computed(() =>
+    CLUSTERS.map(name => ({ name, items: spaces.value.filter(space => space.cluster === name) }))
+      .filter(cluster => cluster.items.length),
+  )
 
-    const items = (navigation.value || []).filter(item =>
-      space.paths.some(root => isWithin(item.path, root))
+  // A nested space (vibe inside /instrumenty) is cut out of its parent's tree.
+  function treeFor(space: Space): ContentNavigationItem[] {
+    const nested = new Set(
+      spaces.value
+        .filter(other => other.id !== space.id)
+        .flatMap(other => other.paths)
+        .filter(root => space.paths.some(parent => root !== parent && isWithin(root, parent))),
     )
-    // A space made of a single folder shows that folder's content directly
+    const prune = (items: ContentNavigationItem[]): ContentNavigationItem[] =>
+      items
+        .filter(item => !nested.has(item.path))
+        .map(item => (item.children ? { ...item, children: prune(item.children) } : item))
+
+    const roots = (navigation.value || []).filter(item =>
+      space.paths.some(root => isWithin(root, item.path)),
+    )
+    const items = prune(roots).flatMap(function pick(item): ContentNavigationItem[] {
+      if (space.paths.some(root => isWithin(item.path, root))) return [item]
+      return (item.children || []).flatMap(pick)
+    })
     const only = items.length === 1 ? items[0] : undefined
     return only?.children?.length ? only.children : items
-  })
+  }
 
-  const groups = computed(() => roots.value.filter(item => item.children?.length))
-  const pages = computed(() => roots.value.filter(item => !item.children?.length))
+  const tree = computed(() => (current.value?.status === 'active' ? treeFor(current.value) : []))
 
   return {
     spaces,
+    activeSpaces,
     current,
     clusters,
-    groups,
-    pages
+    tree,
+    treeFor,
   }
 }

@@ -23,5 +23,8 @@ const { isOpen } = useSidebar();
     <UMain class="min-w-0 flex-1 transition-all duration-200 ease-in-out">
       <slot />
     </UMain>
+    <ClientOnly>
+      <AppToasts />
+    </ClientOnly>
   </div>
 </template>

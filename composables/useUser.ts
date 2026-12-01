@@ -1,3 +1,5 @@
+import { matchSpace, type Space } from '~/lib/spaces'
+
 export interface User {
   id: string
   name: string
@@ -48,8 +50,7 @@ export function useUser() {
   // Check access for a concrete route path
   function canAccessPath(path: string): boolean {
     if (!path || path === '/') return true
-    const spaces = (appConfig.spaces as Array<{ paths: string[], access?: { class?: string, groups?: string[] } }>) || []
-    const matchedSpace = spaces.find(s => s.paths.some(p => path === p || path.startsWith(`${p}/`)))
+    const matchedSpace = matchSpace(path, (appConfig.spaces as Space[]) || [])
     if (!matchedSpace) return true
     return canAccess(matchedSpace)
   }

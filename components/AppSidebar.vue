@@ -1,95 +1,37 @@
 <script setup lang="ts">
-import { useSpaces } from "~/composables/useSpaces";
-
-const { groups, pages, current: currentSpace } = useSpaces();
-
-// Filter out internal/hidden items
-const cleanPages = computed(() =>
-  pages.value.filter(
-    (p) =>
-      !p.path.startsWith("/.") &&
-      p.navigation !== false &&
-      p.title !== "Okf Authors",
-  ),
-);
-
-const cleanGroups = computed(() =>
-  groups.value.filter(
-    (g) => !g.path.startsWith("/.") && g.navigation !== false,
-  ),
-);
-
-// Standardized group header for standalone / single-folder sections
-const standaloneHeader = computed(() => {
-  if (cleanGroups.value.length === 0) {
-    return currentSpace.value?.label || "Материалы";
-  }
-  return "Обзор";
-});
+const { current, clusters, tree } = useSpaces();
 </script>
 
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <!-- Active Space Header indicator in sidebar -->
-    <div
-      v-if="currentSpace"
-      class="border-b border-default px-4 py-2.5 shrink-0 bg-muted/15"
-    >
-      <div
-        v-if="currentSpace.cluster"
-        class="text-xs text-muted leading-tight mb-0.5 truncate font-normal"
-      >
-        {{ currentSpace.cluster }}
-      </div>
-      <div class="text-sm font-medium text-highlighted truncate">
-        {{ currentSpace.label }}
-      </div>
+    <div class="shrink-0 border-b border-default p-2">
+      <AppSpaceMenu />
     </div>
 
-    <!-- Scrollable Navigation Tree -->
-    <nav class="flex-1 overflow-y-auto px-2 py-3 space-y-2">
-      <!-- Standalone root pages with standardized divider header -->
-      <section v-if="cleanPages.length" class="pt-1.5">
-        <div class="px-2.5 py-1.5 flex items-center gap-2.5">
-          <span
-            class="text-[10px] uppercase font-medium tracking-wider text-muted/60 select-none shrink-0"
-          >
-            {{ standaloneHeader }}
-          </span>
-          <span class="h-px flex-1 bg-default/50" />
-        </div>
-        <UContentNavigation
-          :navigation="cleanPages"
-          variant="pill"
-          color="neutral"
-          :highlight="false"
-          :default-open="true"
-          as="div"
-        />
-      </section>
+    <nav
+      v-if="tree.length"
+      class="flex-1 overflow-y-auto px-2 py-3"
+      :aria-label="`Страницы раздела «${current?.label}»`"
+    >
+      <AppNavTree :items="tree" :label="`Страницы раздела «${current?.label}»`" />
+    </nav>
 
-      <!-- Grouped sections with refined visual dividers -->
-      <section
-        v-for="group in cleanGroups"
-        :key="group.path"
-        class="pt-1.5"
-      >
-        <div class="px-2.5 py-1.5 flex items-center gap-2.5">
-          <span
-            class="text-[10px] uppercase font-medium tracking-wider text-muted/60 select-none shrink-0"
-          >
-            {{ group.title }}
-          </span>
-          <span class="h-px flex-1 bg-default/50" />
-        </div>
-        <UContentNavigation
-          :navigation="group.children"
-          variant="pill"
-          color="neutral"
-          :highlight="false"
-          :default-open="true"
-          as="div"
-        />
+    <nav v-else class="flex-1 overflow-y-auto px-2 py-3" aria-label="Разделы базы знаний">
+      <section v-for="cluster in clusters" :key="cluster.name" class="mb-4">
+        <h2 class="px-2.5 pb-1 text-xs text-muted">{{ cluster.name }}</h2>
+        <ul class="flex flex-col gap-px">
+          <li v-for="space in cluster.items" :key="space.id">
+            <NuxtLink
+              :to="space.to"
+              class="flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-sm hover:bg-elevated/60 hover:text-highlighted focus-visible:outline-2 focus-visible:outline-primary"
+              :class="space.status === 'soon' ? 'text-dimmed' : 'text-muted'"
+              :aria-current="space.id === current?.id ? 'page' : undefined"
+            >
+              <span class="truncate">{{ space.label }}</span>
+              <span v-if="space.status === 'soon'" class="shrink-0 text-[11px]">скоро</span>
+            </NuxtLink>
+          </li>
+        </ul>
       </section>
     </nav>
   </div>
