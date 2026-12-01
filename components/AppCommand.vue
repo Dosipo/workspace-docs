@@ -47,7 +47,6 @@ const actions = computed<CommandEntry[]>(() => [
     ? [{ value: "action:ask", label: "Спросить ассистента", hint: "Ответ по страницам базы со ссылками" }]
     : []),
   { value: "action:mcp", label: "Скопировать адрес MCP-сервера", hint: "Для подключения базы к агенту" },
-  { value: "action:agents", label: "Как подключить агента", to: "/#dlya-agentov" },
   { value: "action:theme", label: "Сменить тему оформления" },
   {
     value: "action:issue",
