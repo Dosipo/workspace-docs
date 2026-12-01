@@ -100,7 +100,7 @@ const groups = [
         title: "Частые вопросы",
         desc: "Ответы на самые частые вопросы по всем инструментам",
         icon: "i-lucide-help-circle",
-        to: "/spravochnik/faq",
+        to: "/faq",
       },
       {
         title: "Список моделей",

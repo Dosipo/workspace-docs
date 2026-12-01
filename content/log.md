@@ -1,5 +1,9 @@
 # Журнал изменений
 
+## 2026-12-01
+
+* **Add**: раздел [Частые вопросы](/faq) — поднят на верхний уровень навигации с разбивкой по 8 темам: доступ, ИИ-платформа, модели, вайб-кодинг, Excel, n8n, Multica, Claude; редирект со `/spravochnik/faq` — Docs
+
 ## 2026-11-10
 
 * **Add**: раздел [DevOps-архитектура](/devops-arhitektura) — обзор стека, кластер и namespaces, Kubernetes, Harbor, SeaweedFS и PostgreSQL (AREA-208) — Docs

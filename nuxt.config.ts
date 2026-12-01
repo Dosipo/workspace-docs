@@ -38,7 +38,8 @@ export default defineNuxtConfig({
     '/luchshie-praktiki': { redirect: '/praktiki' },
     '/luchshie-praktiki/**': { redirect: '/praktiki/**' },
     // Справочник
-    '/faq': { redirect: '/spravochnik/faq' },
+    '/spravochnik/faq': { redirect: '/faq' },
+    '/spravochnik/faq/**': { redirect: '/faq' },
     '/modeli': { redirect: '/spravochnik/modeli' },
   },
   vite: {

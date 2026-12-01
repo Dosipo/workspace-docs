@@ -116,7 +116,7 @@ contributors:
 
 #default
   :::u-page-grid
-    ::::u-page-card{to="/spravochnik/faq" icon="i-lucide-help-circle" title="Частые вопросы" description="Ответы на частые вопросы по всем инструментам" variant="outline"}
+    ::::u-page-card{to="/faq" icon="i-lucide-help-circle" title="Частые вопросы" description="Ответы на частые вопросы по всем инструментам" variant="outline"}
     ::::
     ::::u-page-card{to="/spravochnik/modeli" icon="i-lucide-cpu" title="Список моделей" description="Доступные ИИ-модели для платформы, n8n и вайб-кодинга" variant="outline"}
     ::::

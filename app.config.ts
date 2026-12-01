@@ -13,7 +13,7 @@ export default defineAppConfig({
       cluster: 'IT и ИИ',
       description: 'Платформа, корпоративный ассистент, промпты, каталог моделей и регламенты',
       access: { class: 'internal', groups: ['all'] },
-      paths: ['/nachalo-raboty', '/instrumenty', '/praktiki', '/spravochnik', '/komanda'],
+      paths: ['/nachalo-raboty', '/instrumenty', '/praktiki', '/spravochnik', '/faq', '/komanda'],
       to: '/nachalo-raboty/introduction'
     },
     {
@@ -78,8 +78,8 @@ export default defineAppConfig({
       cluster: 'Недра и производство',
       description: 'Регламенты Ростехнадзора, наряды-допуски, СИЗ и производственный контроль',
       access: { class: 'internal', groups: ['all'] },
-      paths: ['/spravochnik/faq'],
-      to: '/spravochnik/faq'
+      paths: ['/safety'],
+      to: '/safety'
     },
 
     // --- Cluster 3: Инжиниринг и стройка ---

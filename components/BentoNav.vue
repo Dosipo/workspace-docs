@@ -61,7 +61,7 @@ const items = [
     title: "Частые вопросы",
     desc: "Ответы на самые частые вопросы по всем инструментам",
     icon: "heroicons:question-mark-circle",
-    to: "/spravochnik/faq",
+    to: "/faq",
   },
   {
     title: "Список моделей",
