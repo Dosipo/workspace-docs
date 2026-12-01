@@ -5,6 +5,7 @@
 Правила для авторов и агентов, которые пишут в базу:
 
 - [docs/authoring.md](docs/authoring.md): frontmatter, заголовки, навигация, шаблон страницы.
+- [docs/diataxis.md](docs/diataxis.md): четыре типа страниц Diátaxis, как выбрать тип и значение `type`, как улучшать страницы.
 - [docs/visualizations.md](docs/visualizations.md): схемы, графики, карты и календарные планы блоками docus-viz.
 - [docs/okf.md](docs/okf.md): спецификация Open Knowledge Format, на которой основан frontmatter.
 
