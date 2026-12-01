@@ -21,6 +21,13 @@ validate:okf-standards:
     - npm run test:okf-yaml
     - echo "Validating OKF Actor taxonomy and provenance..."
     - npm run test:okf-actor
+    - echo "Exporting content as an OKF v0.3 bundle and checking conformance..."
+    - npm run okf:export
+  artifacts:
+    name: okf-bundle
+    paths:
+      - dist/okf
+    expire_in: 30 days
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "staging"'

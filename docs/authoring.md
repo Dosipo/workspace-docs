@@ -146,8 +146,9 @@ sources:
 - [ ] У `index.md` раздела `navigation: false`, а в папке есть `.navigation.yml` с `title` и `icon`.
 - [ ] `sources` содержит только вложения (`file:<имя>`) и ссылки пользователя (полный URL); `id` участников в одном из форматов выше.
 - [ ] `npm run build` проходит без ошибок MDC.
+- [ ] `npm run okf:export` завершается без ошибок.
 
-Поля frontmatter следуют стандарту Open Knowledge Format (OKF): обязательны `type`, `title`, `description` и поля авторства; дату и автора записывает `generated: { by, at }` (поле `timestamp` устарело).  Поле `verified` ставит только человек. Проверка: `python3 validate.py content --profile docus` из скилла `okf-convert`.
+Поля frontmatter следуют Open Knowledge Format v0.3, подробности в [okf.md](okf.md). При правке обновляйте `updated`, `updated_by` и `generated` вместе. Поле `verified` ставит только человек. Проверка: `npm run okf:export` собирает бандл в `dist/okf` и сверяет его со спецификацией.
 
 <!-- okf:related:start -->
 ## Связанные материалы

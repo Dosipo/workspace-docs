@@ -5,6 +5,7 @@ navigation: false
 type: FAQ
 resource: /faq
 tags: [faq, support, helpdesk, routing, ai-platform, n8n, multica, vibe-coding]
+generated: { by: claude/opus-5-5, at: "2026-12-01T18:23:12+03:00" }
 status: stable
 created: "01.12.2026"
 updated: "01.12.2026"

@@ -7,7 +7,7 @@ navigation:
 type: Guide
 resource: /modeli
 tags: [models, model-selection, ai-platform, n8n, vibe-coding, excel, claude]
-generated: { by: human:dosipo, at: "2026-11-02T13:11:59Z" }
+generated: { by: claude/opus-5-5, at: "2026-12-01T18:23:12+03:00" }
 status: stable
 stale_after: "2027-01-01T00:00:00Z"
 created: "30.10.2026"

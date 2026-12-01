@@ -13,6 +13,7 @@ contributors:
   - { id: kb-editor/claude-sonnet-5-5, name: Редактор базы знаний }
   - { id: claude/opus-5-5, name: Claude Opus 5.5 }
 tags: [templates, catalog, forms, documents, versioning]
+generated: { by: claude/opus-5-5, at: "2026-12-01T18:23:12+03:00" }
 updated_by: { id: claude/opus-5-5, name: Claude Opus 5.5 }
 ---
 

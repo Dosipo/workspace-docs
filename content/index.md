@@ -5,7 +5,7 @@ navigation: false
 type: Overview
 resource: /
 tags: [index, documentation, knowledge-base, workspace]
-generated: { by: human:dosipo, at: "2026-11-02T13:11:59Z" }
+generated: { by: claude/opus-5-5, at: "2026-12-01T18:09:10+03:00" }
 status: stable
 created: "30.10.2026"
 updated: "01.12.2026"

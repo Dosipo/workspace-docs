@@ -10,7 +10,7 @@ sources:
     title: Multica — главная страница
   - resource: https://multica.ai/docs
     title: Документация Multica
-generated: { by: Docs/claude-sonnet-5-5, at: "2026-11-05T08:00:00Z" }
+generated: { by: claude/opus-5-5, at: "2026-12-01T18:23:12+03:00" }
 status: draft
 created: "05.11.2026"
 updated: "01.12.2026"

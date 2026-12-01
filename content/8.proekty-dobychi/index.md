@@ -5,6 +5,7 @@ navigation: false
 type: Overview
 resource: /proekty-dobychi
 tags: [mining, gok, construction, engineering, capex]
+generated: { by: human:dosipo, at: "2026-12-01T18:01:10+03:00" }
 status: stable
 created: "25.11.2026"
 updated: "25.11.2026"

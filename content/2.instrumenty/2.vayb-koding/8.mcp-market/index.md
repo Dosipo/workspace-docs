@@ -8,7 +8,7 @@ tags: [mcp, catalog]
 status: draft
 sources:
   - { resource: https://mcpmarket.com/, title: MCP Market }
-generated: { by: Author/claude-sonnet-5-5, at: "2026-11-12T15:34:41Z" }
+generated: { by: claude/opus-5-5, at: "2026-12-01T18:42:56+03:00" }
 created: "12.11.2026"
 updated: "01.12.2026"
 created_by: { id: Author/claude-sonnet-5-5, name: Автор знаний }

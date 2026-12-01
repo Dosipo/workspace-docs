@@ -5,7 +5,7 @@ navigation: false
 type: Overview
 resource: /praktiki/ocenka-modeley
 tags: [evaluation, benchmarks, golden-set, safety, prompt-injection]
-generated: { by: Docs/claude-sonnet-5-5, at: "2026-11-05T15:00:00Z" }
+generated: { by: claude/opus-5-5, at: "2026-12-01T18:23:12+03:00" }
 status: stable
 stale_after: "2027-02-05T00:00:00Z"
 created: "05.11.2026"

@@ -10,6 +10,8 @@
     "preview": "nuxt preview",
     "test:okf-yaml": "node scripts/test-okf-yaml.mjs",
     "test:okf-actor": "node scripts/test-okf-actor.mjs",
+    "okf:export": "node scripts/okf-export.mjs",
+    "okf:check": "node scripts/okf-check.mjs",
     "viz:check": "node layers/docus-viz/scripts/check.ts content",
     "viz:test": "node layers/docus-viz/scripts/test-all.ts",
     "test": "vitest run",

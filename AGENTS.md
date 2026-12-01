@@ -7,6 +7,6 @@
 - [docs/authoring.md](docs/authoring.md): frontmatter, заголовки, навигация, шаблон страницы.
 - [docs/diataxis.md](docs/diataxis.md): четыре типа страниц Diátaxis, как выбрать тип и значение `type`, как улучшать страницы.
 - [docs/visualizations.md](docs/visualizations.md): схемы, графики, карты и календарные планы блоками docus-viz.
-- [docs/okf.md](docs/okf.md): спецификация Open Knowledge Format, на которой основан frontmatter.
+- [docs/okf.md](docs/okf.md): Open Knowledge Format v0.3, поля frontmatter и экспорт бандла (`npm run okf:export`).
 
 Каталог разделов и права доступа: `lib/spaces.ts`. Проверки перед коммитом: `npm test`, `npm run viz:check`.

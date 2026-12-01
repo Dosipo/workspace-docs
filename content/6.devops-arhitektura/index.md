@@ -5,7 +5,7 @@ navigation: false
 type: Overview
 resource: /devops-arhitektura
 tags: [devops, kubernetes, harbor, seaweedfs, postgresql, overview]
-generated: { by: Docs/claude-sonnet-5-5, at: "2026-11-10T09:30:00Z" }
+generated: { by: claude/opus-5-5, at: "2026-12-01T18:23:12+03:00" }
 status: draft
 sources:
   - resource: file:image.png

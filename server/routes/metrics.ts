@@ -233,7 +233,7 @@ export default defineEventHandler(async (event) => {
 
   output += metric(
     'kb_okf_authors_ratio',
-    'Overall ratio of documents with author provenance according to OKF v0.2 (0.0 - 1.0)',
+    'Overall ratio of documents with author provenance according to OKF v0.3 (0.0 - 1.0)',
     'gauge',
     [{ value: Math.round(okfAuthorsRatio * 1000) / 1000 }]
   )
