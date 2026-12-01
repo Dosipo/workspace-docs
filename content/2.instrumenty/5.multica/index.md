@@ -64,15 +64,15 @@ Multica — платформа для работы смешанных коман
 
   ::card
   ---
-  title: Сервис Desk и почта
+  title: Сервис Desk
   icon: heroicons:inbox-stack
   to: /instrumenty/multica/servis-desk-pochta
   ---
-  Приём писем клиентов в задачи, ответ через !client и запуск email-шлюза.
+  Единое окно приёма обращений (Telegram, Email, Web), расчёт SLA и маршрутизация задач.
   ::
 ::
 
-Коротко о страницах раздела: [Основные понятия](/instrumenty/multica/osnovnye-ponyatiya) объясняют устройство платформы, [Как начать](/instrumenty/multica/kak-nachat) ведут к первому запуску агента, а [Сервис Desk и почта](/instrumenty/multica/servis-desk-pochta) описывают работу почтового шлюза поддержки.
+Коротко о страницах раздела: [Основные понятия](/instrumenty/multica/osnovnye-ponyatiya) объясняют устройство платформы, [Пространства и проекты](/instrumenty/multica/prostranstva-proekty) описывают архитектуру воркспейсов компании, [Как начать](/instrumenty/multica/kak-nachat) ведут к первому запуску агента, а [Сервис Desk](/instrumenty/multica/servis-desk-pochta) описывают работу единого окна поддержки.
 
 ## Официальные материалы
 

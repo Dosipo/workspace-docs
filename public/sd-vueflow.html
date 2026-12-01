@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Desk • Архитектура, Маршрутизация и Описание шагов</title>
+<link rel="stylesheet" href="./sd-routing-assets/vf-core.css">
+<link rel="stylesheet" href="./sd-routing-assets/vf-controls.css">
+<style>
+  :root {
+    --bg: #101114;
+    --panel: #181920;
+    --border: #282a36;
+    --text: #eaebee;
+    --muted: #8c8f9d;
+  }
+  * { box-sizing: border-box; }
+  html, body, #app {
+    width: 100%; height: 100%; margin: 0; padding: 0;
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    overflow: hidden;
+  }
+  
+  /* Top App Bar */
+  .header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    z-index: 10;
+    position: relative;
+  }
+  .header-left h1 { margin: 0 0 3px; font-size: 15px; font-weight: 500; }
+  .header-left p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .legend { display: flex; gap: 14px; font-size: 11px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* Layout container */
+  .layout {
+    display: flex;
+    width: 100%;
+    height: calc(100% - 64px);
+    position: relative;
+  }
+  .flow-container {
+    flex: 1;
+    height: 100%;
+    position: relative;
+  }
+  
+  /* Bottom drawer / detail panel */
+  .layout {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100% - 64px);
+    position: relative;
+  }
+  .flow-container {
+    width: 100%;
+    flex: 1;
+    height: 100%;
+    position: relative;
+  }
+  
+  /* Bottom detail bar that pops up cleanly or floats */
+  .sidebar {
+    width: 100%;
+    max-height: 220px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 14px 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: row;
+    gap: 24px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+    z-index: 10;
+  }
+  .side-header {
+    min-width: 260px;
+    max-width: 280px;
+    border-right: 1px solid var(--border);
+    padding-right: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .side-content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .side-badge {
+    display: inline-block; font-size: 10px; font-family: monospace;
+    padding: 2px 7px; border-radius: 4px; margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .side-title { margin: 0 0 6px; font-size: 16px; font-weight: 500; color: #fff; }
+  .side-sub { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .side-section { margin-top: 14px; }
+  .side-section h4 { margin: 0 0 6px; font-size: 12px; font-weight: 500; color: #bed5f7; text-transform: uppercase; letter-spacing: 0.5px; }
+  .side-section p, .side-section ul { margin: 0; font-size: 12.5px; color: #d0d2db; line-height: 1.5; }
+  .side-section ul { padding-left: 18px; margin-top: 4px; }
+  .side-section li { margin-bottom: 4px; }
+  .code-block {
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px; padding: 10px; font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px; color: #9bb7de; overflow-x: auto; margin-top: 6px;
+  }
+
+  /* Node styling */
+  .vue-flow__node {
+    font-size: 12px; line-height: 1.35;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    padding: 10px 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .vue-flow__node:hover {
+    border-color: #55586d;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+  .vue-flow__node.selected {
+    border-color: #93c5fd !important;
+    box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.3) !important;
+  }
+  .node-title { font-weight: 500; font-size: 12px; margin-bottom: 2px; }
+  .node-sub { font-size: 11px; color: var(--muted); }
+  .node-hint { font-size: 10px; color: #6b6e80; margin-top: 4px; display: block; font-style: italic; }
+  
+  /* Classes */
+  .c-channel { background: #1c1a24; border-color: #383149; color: #d8cbeb; min-width: 155px; text-align: center; }
+  .c-hub     { background: #16202e; border-color: #2b3d57; color: #bed5f7; min-width: 250px; text-align: center; }
+  .c-stage   { background: #17241d; border-color: #2a4736; color: #b7e3ca; min-width: 260px; text-align: center; }
+  .c-kb      { background: #261e16; border-color: #4f3622; color: #ebd1b0; min-width: 210px; }
+  .c-human   { background: #292215; border-color: #574120; color: #f5e4b8; min-width: 250px; text-align: center; }
+  .c-human-sm{ background: #292215; border-color: #574120; color: #f5e4b8; min-width: 210px; }
+  .c-space   { background: #171820; border-color: #2f3242; min-width: 190px; }
+  .c-aside   { background: #141418; border: 1px dashed #2f303a; color: #6a6c7a; min-width: 170px; }
+
+  /* Projects pill inside spaces */
+  .pill {
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 5px; padding: 4px 7px; margin-top: 5px;
+    font-size: 11px; color: #c0c3d0; text-align: left;
+  }
+  .pill code { color: #9bb7de; font-family: monospace; font-size: 9.5px; display: block; margin-top: 1px; }
+
+  .vue-flow__handle { width: 6px; height: 6px; background: #6b6e80; border: 1px solid var(--bg); }
+  .vue-flow__edge-path { stroke: #3e4152; stroke-width: 1.5; }
+  .vue-flow__edge-text { fill: #8b8e9b; font-size: 10px; }
+  
+  .vue-flow__controls { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+  .vue-flow__controls button { fill: var(--text); border-bottom: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-left">
+      <h1>Service Desk • Архитектура и Маршрутизация</h1>
+      <p>Кликните на любой шаг или пространство на схеме, чтобы увидеть детальное описание, протокол и правила работы.</p>
+    </div>
+    <div class="legend">
+      <span><div class="dot" style="background:#d8cbeb"></div>Канал</span>
+      <span><div class="dot" style="background:#bed5f7"></div>Мост / Хаб</span>
+      <span><div class="dot" style="background:#b7e3ca"></div>Диспетчер (Haiku)</span>
+      <span><div class="dot" style="background:#ebd1b0"></div>База знаний</span>
+      <span><div class="dot" style="background:#f5e4b8"></div>Оператор</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="flow-container">
+      <vue-flow 
+        :nodes="nodes" 
+        :edges="edges" 
+        :fit-view-on-init="true"
+        :min-zoom="0.1"
+        :max-zoom="4"
+        @node-click="onNodeClick"
+      >
+        <template #node-custom="{ id, data }">
+          <handle type="target" :position="Position.Top"></handle>
+          <div class="node-title">{{ data.label }}</div>
+          <div v-if="data.sub" class="node-sub" v-html="data.sub"></div>
+          <span class="node-hint">нажмите для деталей</span>
+          <handle type="source" :position="Position.Bottom"></handle>
+        </template>
+        <controls />
+      </vue-flow>
+    </div>
+
+    <!-- Details Bottom Drawer -->
+    <div class="sidebar">
+      <div class="side-header">
+        <span class="side-badge" :style="{ background: selectedNode.badgeBg, color: selectedNode.badgeColor }">
+          {{ selectedNode.category || 'ИНФОРМАЦИЯ О ШАГЕ' }}
+        </span>
+        <h3 class="side-title">{{ selectedNode.title }}</h3>
+        <p class="side-sub">{{ selectedNode.summary }}</p>
+      </div>
+
+      <div class="side-content">
+        <div class="side-section" v-if="selectedNode.protocol">
+          <h4>🔌 Протокол и транспорт</h4>
+          <p>{{ selectedNode.protocol }}</p>
+        </div>
+
+        <div class="side-section" v-if="selectedNode.logic">
+          <h4>⚙️ Что происходит на этом шаге</h4>
+          <div v-html="selectedNode.logic"></div>
+        </div>
+
+        <div class="side-section" v-if="selectedNode.properties">
+          <h4>📋 Поля карточки Multica</h4>
+          <ul>
+            <li v-for="prop in selectedNode.properties" :key="prop"><code>{{ prop }}</code></li>
+          </ul>
+        </div>
+
+        <div class="side-section" v-if="selectedNode.sla">
+          <h4>⏱️ Влияние на SLA</h4>
+          <p>{{ selectedNode.sla }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./sd-routing-assets/vue.js"></script>
+<script>window.production = 'production'</script>
+<script src="./sd-routing-assets/vf-core.js"></script>
+<script src="./sd-routing-assets/vf-controls.js"></script>
+<script>
+const { createApp, ref } = Vue
+const { VueFlow, Handle, Position, useVueFlow } = VueFlowCore
+const { Controls } = VueFlowControls
+
+const app = createApp({
+  components: { VueFlow, Handle, Controls },
+  setup() {
+    // Descriptions registry for every single node
+    const descriptions = {
+      ch_mail: {
+        title: 'Корпоративная Почта (support@...)',
+        category: 'Канал входа (Ingress)',
+        badgeBg: '#383149', badgeColor: '#d8cbeb',
+        summary: 'Классический канал обращений через почтовый ящик техподдержки.',
+        protocol: 'IMAP (порт 993, чтение) + SMTP (порт 587, отправка ответов).',
+        logic: '<p>Сервис <code>multica-email-bridge</code> опрашивает входящий ящик каждые 30 секунд. Для каждого нового письма считывает тему, тело, адрес отправителя и <code>Message-ID</code>. Сохраняет связку в локальную SQLite <code>state.db</code> для соблюдения треда переписки.</p>',
+        properties: ['Client Email (44b4a387...)', 'Client Name (e6b16d93...)', 'Email Message-ID (0bce2062...)', 'Channel: Email'],
+        sla: 'Время реакции отсчитывается с момента приёма письма сервером.'
+      },
+      ch_tg: {
+        title: 'Telegram Бот',
+        category: 'Канал входа (Ingress)',
+        badgeBg: '#383149', badgeColor: '#d8cbeb',
+        summary: 'Мгновенный приём сообщений из мессенджеров с сохранением контекста диалога.',
+        protocol: 'Telegram Bot API (Webhook через multica-bridge).',
+        logic: '<p>Бридж слушает вебхук от Telegram Bot API. При входящем сообщении фиксирует <code>chat_id</code> и <code>user_id</code>. При отправке ответа оператором через <code>!client</code> бот шлёт ответ прямо в чат пользователю.</p>',
+        properties: ['Channel: Telegram', 'Chat ID / User ID'],
+        sla: 'Срок SLA регистрируется мгновенно по факту отправки сообщения.'
+      },
+      ch_owui: {
+        title: 'OpenWebUI Чат-портал',
+        category: 'Канал входа (Ingress)',
+        badgeBg: '#383149', badgeColor: '#d8cbeb',
+        summary: 'Кнопка быстрой поддержки прямо из корпоративного AI-интерфейса.',
+        protocol: 'REST Webhook (OpenWebUI Chat Actions / Pipes).',
+        logic: '<p>Когда сотрудник работает с нейросетью в OpenWebUI и сталкивается со сбоем модели или ошибкой доступа, он нажимает кнопку «Создать заявку в поддержку». OpenWebUI отправляет JSON с историей последних реплик на эндпоинт моста <code>/api/ingress/openwebui</code>.</p>',
+        payload: '{\n  "user": "i.ivanov@arealdev.ru",\n  "subject": "Ошибка доступа к модели",\n  "context": "Prompt: ... Error: 403 Forbidden"\n}',
+        sla: 'Стандартный SLA первой линии.'
+      },
+      ch_ambass: {
+        title: 'Платформа Амбассадоров ИИ',
+        category: 'Канал входа (Ingress)',
+        badgeBg: '#383149', badgeColor: '#d8cbeb',
+        summary: 'Интеграция с системой активистов и амбассадоров трансформации.',
+        protocol: 'REST Webhook POST /api/ingress/ambassadors.',
+        logic: '<p>Платформа автоматически эскалирует заявки амбассадоров (запросы на лицензии, новые инициативы подразделений, спорные начисления баллов) напрямую в Service Desk с отдельным тегом приоритета.</p>',
+        properties: ['Тип заявки: Идея / Проблема', 'К чему: Амбассадоры']
+      },
+      sd_hub: {
+        title: 'Хаб Service Desk (Регистрация)',
+        category: 'Ядро платформы',
+        badgeBg: '#2b3d57', badgeColor: '#bed5f7',
+        summary: 'Единая точка регистрации и прозрачности всех входящих обращений компании.',
+        protocol: 'Multica Core API (POST /api/issues) через multica-email-bridge.',
+        logic: '<p>Мост детерминированно (без вызова LLM) создаёт задачу с префиксом <b>[SD-xxx]</b> в пространстве <code>service-desk</code>. Заполняются все базовые метаданные заказчика. Карточка получает статус <code>backlog</code> или <code>todo</code>.</p>',
+        properties: ['id: SD-xxx', 'status: todo', 'creator: multica-bridge'],
+        sla: 'Фиксируется стартовая точка отсчёта SLA (Created At).'
+      },
+      sd_triage: {
+        title: 'Квалификация обращения (Триаж)',
+        category: 'ИИ-Диспетчер',
+        badgeBg: '#2a4736', badgeColor: '#b7e3ca',
+        summary: 'Автоматическая оценка срочности, услуги и расчёт точного дедлайна.',
+        protocol: 'Агент «Диспетчер ServiceDesk» (Claude 3.5 Haiku) с вызовом скилла otii-service-classifier.',
+        logic: '<ul><li><b>Услуга:</b> классификатор сверяет текст с каталогом из 47 услуг ОТИИ (services.csv).</li><li><b>Срочность:</b> определяет приоритет (urgent, high, medium, low).</li><li><b>Расчёт SLA:</b> калькулятор рассчитывает точный дедлайн строго с 10:00 до 19:00 МСК с пропуском выходных и праздников РФ.</li><li><b>Поиск в FAQ:</b> делает запрос к wiki.multicaareal.ru/raw/spravochnik/faq.md.</li></ul>',
+        properties: ['priority: urgent/high/medium/low', 'due_date: ГГГГ-ММ-ДД', 'SLA Срок: ДД.ММ.ГГГГ ЧЧ:ММ', 'SLA Статус: В норме'],
+        sla: 'urgent (4 раб. ч), high (8 раб. ч), medium (24 раб. ч), low (40 раб. ч).'
+      },
+      kb_faq: {
+        title: 'База Знаний (FAQ)',
+        category: 'Справочник',
+        badgeBg: '#4f3622', badgeColor: '#ebd1b0',
+        summary: 'Официальная база знаний ОТИИ на Docus (wiki.multicaareal.ru).',
+        protocol: 'HTTPS GET /raw/spravochnik/faq.md.',
+        logic: '<p>Содержит готовые ответы на частые вопросы: доступ к платформе, пароли, выбор моделей, вайб-кодинг, n8n, ошибки. Если диспетчер находит точное совпадение, он формирует черновик ответа первой линии.</p>',
+        properties: ['resource: /spravochnik/faq', 'status: published']
+      },
+      sd_fast_reply: {
+        title: 'Быстрый ответ по шаблону',
+        category: 'Первая линия',
+        badgeBg: '#574120', badgeColor: '#f5e4b8',
+        summary: 'Оператор отправляет готовое решение заявителю.',
+        protocol: 'Команда !client <текст ответа> в комментарии карточки SD.',
+        logic: '<p>Оператор первой линии проверяет черновик ответа, предложенный диспетчером по базе знаний. Если ответ корректен, оператор отправляет его через маркер <code>!client</code>. Мост отправляет письмо заявителю в тред.</p>',
+        sla: 'SLA первого ответа выполняется в пределах 15–30 минут.'
+      },
+      sd_waiting: {
+        title: 'Статус: Ожидает клиента (waiting_client)',
+        category: 'Управление SLA',
+        badgeBg: '#4f3622', badgeColor: '#ebd1b0',
+        summary: 'Пауза норматива SLA на время проверки решения заявителем.',
+        protocol: 'Внутреннее состояние Multica (категория in_progress).',
+        logic: '<p>После отправки ответа мост автоматически переводит тикет в статус <code>waiting_client</code>. В этом статусе <b>таймер SLA замораживается</b>, чтобы задержка ответа со стороны пользователя не портила отчётность команды поддержки.</p>',
+        sla: 'Таймер решения заморожен. Размораживается при новом письме пользователя.'
+      },
+      sd_closed_1: {
+        title: 'Тикет успешно закрыт на 1-й линии',
+        category: 'Успешное завершение',
+        badgeBg: '#383149', badgeColor: '#d8cbeb',
+        summary: 'Обращение решено базой знаний без отвлечения разработчиков.',
+        protocol: 'Статус done в карточке SD-xxx.',
+        logic: '<p>Пользователь ответил «Спасибо, помогло» или не ответил в течение 3 рабочих дней. Тикет автоматически закрывается со статусом <code>done</code>.</p>',
+        sla: 'SLA решения полностью выполнен в нормативе.'
+      },
+      sd_approve: {
+        title: 'Шлюз подтверждения 2-й линии',
+        category: 'Шлюз передачи',
+        badgeBg: '#574120', badgeColor: '#f5e4b8',
+        summary: 'Контроль передачи обращения в инженерные подразделения.',
+        protocol: 'Смена статуса на «Передать» оператором первой линии.',
+        logic: '<p>Если база знаний не помогла, либо обращение классифицировано как баг/доработка с высокой уверенностью, диспетчер предлагает лейбл <code>route:*</code>. Оператор верифицирует маршрут и переводит тикет в «Передать».</p>',
+        properties: ['labels: route:*', 'status: Передать']
+      },
+      sd_bridge_out: {
+        title: 'Мост: Webhook Dispatcher',
+        category: 'Безопасный транспорт',
+        badgeBg: '#2b3d57', badgeColor: '#bed5f7',
+        summary: 'Детерминированная отправка задачи в целевое пространство.',
+        protocol: 'POST /api/autopilots/<WEBHOOK_ID> с заголовками X-Multica-Signature (HMAC) и Idempotency-Key.',
+        logic: '<p>Мост перехватывает статус «Передать», выбирает URL автопилота целевого проекта по лейблу <code>route:*</code>, формирует JSON задачи и отправляет POST. Мост запоминает связку <code>(SD-xxx, Target Workspace, Target Issue)</code> в базе <code>state.db</code>.</p>',
+        payload: '{\n  "sd_id": "SD-128",\n  "title": "Сбой выгрузки DataMesh",\n  "service_id": "DATA-01",\n  "priority": "high",\n  "due_date": "2026-12-02",\n  "history": "Клиент: 403 при подключении к порту 5432..."\n}'
+      },
+      ws_itsw: {
+        title: 'ИИ команда (itsworking)',
+        category: 'Целевое пространство',
+        badgeBg: '#2f3242', badgeColor: '#eaebee',
+        summary: 'Главный штаб ИИ-команды, инфраструктурные задачи и разработка документов.',
+        protocol: 'Входящие автопилоты create_issue в проектах.',
+        logic: '<ul><li><code>route:itsw/backlog</code> ➔ Общий операционный бэклог команды.</li><li><code>route:itsw/devops</code> ➔ Серверы, Docker, Caddy, мониторинг, падения сервисов.</li><li><code>route:itsw/docs</code> ➔ Разработка шаблонов и методологии (Гришина А.).</li></ul>'
+      },
+
+      ws_scout: {
+        title: 'Скаутинг и исследования (Scout)',
+        category: 'Целевое пространство',
+        badgeBg: '#213a38', badgeColor: '#b2f0e8',
+        summary: 'Исследования рынков, бенчмаркинг индустрии, скаутинг технологий и трендов.',
+        protocol: 'Автопилот create_issue в проектах пространства.',
+        logic: '<ul><li><b>Лидер:</b> Дмитрий Мелюков (<code>dmitriy.melyukov@areal.ru</code>).</li><li><code>route:scout/market</code> ➔ Запросы на аналитику и еженедельный дайджест рынка.</li><li><code>route:scout/industry</code> ➔ Исследования отраслевых кейсов, поставщиков, конкурентов.</li><li><code>route:scout/tech</code> ➔ Скаутинг новых ИИ-инструментов и прикладных решений.</li></ul>'
+      },
+      ws_agr: {
+        title: 'Портфельные проекты (agr)',
+        category: 'Целевое пространство',
+        badgeBg: '#2f3242', badgeColor: '#eaebee',
+        summary: 'Приватные проекты ключевых портфелей внедрения.',
+        protocol: 'Автопилот в приватные проекты с проверкой projectaccess.',
+        logic: '<ul><li><b>Папка «АСГД»</b> (Ростислав): проекты внедрения, интеграции ГГИС, полевые планшеты (<code>route:agr/asgd/*</code>).</li><li><b>Папка «ГОК»</b> (Айдар Габдуллин): приватные проекты «Отбор инициатив», ТЭО, инфраструктура ГОК (<code>route:agr/gok/*</code>). Изолированы по правам участников.</li></ul>'
+      },
+      ws_ml: {
+        title: 'ML Research (ailab)',
+        category: 'Целевое пространство',
+        badgeBg: '#2f3242', badgeColor: '#eaebee',
+        summary: 'Пространство исследований, бенчмарков и дообучения моделей.',
+        protocol: 'Автопилот create_issue проекта Исследования.',
+        logic: '<ul><li><code>route:ml/research</code> ➔ Запросы на тестирование новых LLM, калибровку качества, оценку промптов и бенчмаркинг.</li></ul>'
+      },
+
+      ws_culture: {
+        title: 'Культура ИИ-трансформации (culture)',
+        category: 'Целевое пространство',
+        badgeBg: '#4a3250', badgeColor: '#f3d5fc',
+        summary: 'Обучение сотрудников, комьюнити амбассадоров, внутренние мероприятия и хакатоны.',
+        protocol: 'Автопилот create_issue в проектах пространства.',
+        logic: '<ul><li><code>route:culture/uchi</code> ➔ Заявки и онбординг проекта «Учи ИИ» (Евгения Дятлова, агент «Помощник Учи ИИ»).</li><li><code>route:culture/events</code> ➔ ИИ-мастерские, вебинары, демонстрационные дни, митапы.</li><li><code>route:culture/ambassadors</code> ➔ Программа амбассадоров, проверка активностей, начисление баллов.</li></ul>'
+      },
+      ws_dev: {
+        title: 'Подрядчики и разработка (roman-workspace)',
+        category: 'Целевое пространство',
+        badgeBg: '#2f3242', badgeColor: '#eaebee',
+        summary: 'Внешние разработчики фич, портала ИИ и закупочных систем.',
+        protocol: 'Автопилот проекта разработки.',
+        logic: '<ul><li><code>route:dev/portal</code> ➔ Доработка UI/API Портала ИИ-трансформации.</li><li><code>route:dev/zakupki</code> ➔ Доработка модулей сервиса Закупок. Контакты клиентов скрыты, подрядчик видит только техническую суть.</li></ul>'
+      },
+      ws_data: {
+        title: 'Данные и аналитика (data)',
+        category: 'Целевое пространство',
+        badgeBg: '#2f3242', badgeColor: '#eaebee',
+        summary: 'Специализированная команда данных под руководством Ларионова А.П.',
+        protocol: 'Автопилот DataMesh.',
+        logic: '<ul><li><code>route:data/mesh</code> ➔ Сбои пайплайнов поставки данных, DAG Airflow, витрины данных и коннекторы к источникам.</li></ul>'
+      },
+      ws_inno: {
+        title: 'Продуктовый комитет (Вне автороутинга)',
+        category: 'Автономный контур',
+        badgeBg: '#2f303a', badgeColor: '#8c8f9d',
+        summary: 'Оценка инициатив, ТЭО и инкубатор «Буст $1000».',
+        protocol: 'Ручная передача через заседания комитета.',
+        logic: '<p>Вынесен в отдельный контур по требованию архитектуры. Заявки рассматриваются на комитете с привлечением экспертов ТЭО.</p>'
+      },
+      ws_1c: {
+        title: '1С Спейс (Вне автороутинга)',
+        category: 'Автономный контур',
+        badgeBg: '#2f303a', badgeColor: '#8c8f9d',
+        summary: 'Выделенный контур разработки 1С БИТ.Строительство.',
+        protocol: 'Внутренний трекер команды 1С.',
+        logic: '<p>Вынесен в отдельный контур. Не участвует в автоматической диспетчеризации Service Desk.</p>'
+      },
+      ws_return: {
+        title: 'Мониторинг закрытия (Done в проекте)',
+        category: 'Обратный цикл',
+        badgeBg: '#2b3d57', badgeColor: '#bed5f7',
+        summary: 'Фоновое отслеживание статуса задачи инженера мостом.',
+        protocol: 'GET /api/issues/<TARGET_ID> без расхода токенов LLM.',
+        logic: '<p>Мост <code>multica-email-bridge</code> в цикле раз в 30 секунд опрашивает связанные задачи. Когда инженер переводит задачу в <code>done</code>, мост забирает текст решения, переносит его в тикет <code>SD-xxx</code> комментарием и переводит тикет SD в статус «Готово к ответу».</p>',
+        sla: 'Фиксируется фактическое время закрытия задачи инженером.'
+      },
+      sd_final: {
+        title: 'Финальный ответ клиенту',
+        category: 'Закрытие обращения',
+        badgeBg: '#574120', badgeColor: '#f5e4b8',
+        summary: 'Уведомление клиента и финальное закрытие тикета Service Desk.',
+        protocol: 'Команда !client Решено. <детали> в карточке SD.',
+        logic: '<p>Оператор первой линии видит в карточке тикета отчёт инженера. Он отправляет клиенту человекопонятное резюме через <code>!client</code>. Мост шлёт письмо заявителю, переводит <code>SD-xxx</code> в <code>done</code>. Обращение полностью закрыто.</p>',
+        sla: 'Итоговый статус SLA: «Выполнен в норме».'
+      }
+    }
+
+    const selectedNode = ref(descriptions.sd_hub)
+
+    const onNodeClick = (event) => {
+      const nid = event.node.id
+      if (descriptions[nid]) {
+        selectedNode.value = descriptions[nid]
+      }
+    }
+
+    const nodes = ref([
+      // ROW 1: INGRESS CHANNELS
+      { id: 'ch_mail', type: 'custom', position: { x: 240, y: 60 }, data: { label: '📧 Корп. почта', sub: 'IMAP / SMTP' }, class: 'c-channel' },
+      { id: 'ch_tg', type: 'custom', position: { x: 420, y: 60 }, data: { label: '💬 Telegram', sub: 'Bot API' }, class: 'c-channel' },
+      { id: 'ch_owui', type: 'custom', position: { x: 600, y: 60 }, data: { label: '🤖 OpenWebUI', sub: 'Chat Webhook' }, class: 'c-channel' },
+      { id: 'ch_ambass', type: 'custom', position: { x: 780, y: 60 }, data: { label: '⭐ Амбассадоры', sub: 'REST Webhook' }, class: 'c-channel' },
+
+      // ROW 2: HUB & TRIAGE
+      { id: 'sd_hub', type: 'custom', position: { x: 450, y: 160 }, data: { label: 'Service Desk (Хаб)', sub: 'multica-bridge создаёт [SD-xxx]' }, class: 'c-hub' },
+      { id: 'sd_triage', type: 'custom', position: { x: 450, y: 260 }, data: { label: 'Квалификация обращения', sub: 'Диспетчер: Услуга + Срочность + SLA' }, class: 'c-stage' },
+
+      // 1ST LINE
+      { id: 'kb_faq', type: 'custom', position: { x: 800, y: 260 }, data: { label: 'База знаний (FAQ)', sub: 'wiki.multicaareal.ru/spravochnik/faq' }, class: 'c-kb' },
+      { id: 'sd_fast_reply', type: 'custom', position: { x: 800, y: 350 }, data: { label: 'Ответ по шаблону', sub: 'Оператор: !client' }, class: 'c-human-sm' },
+      { id: 'sd_waiting', type: 'custom', position: { x: 800, y: 440 }, data: { label: '⏳ Ожидает клиента', sub: 'waiting_client (SLA пауза)' }, class: 'c-kb' },
+      { id: 'sd_closed_1', type: 'custom', position: { x: 1040, y: 440 }, data: { label: 'Вопрос закрыт 👍', sub: 'Решено на 1-й линии' }, class: 'c-channel' },
+
+      // 2ND LINE GATE
+      { id: 'sd_approve', type: 'custom', position: { x: 450, y: 370 }, data: { label: 'Шлюз 2-й линии', sub: 'Оператор подтверждает маршрут' }, class: 'c-human' },
+      { id: 'sd_bridge_out', type: 'custom', position: { x: 450, y: 470 }, data: { label: 'Мост: Webhook Dispatch', sub: 'POST в Пространство и Проект' }, class: 'c-hub' },
+
+      // ROW 3: TARGET SPACES & BOUND PROJECTS
+      { 
+        id: 'ws_itsw', 
+        type: 'custom',
+        position: { x: 20, y: 600 }, 
+        data: { 
+          label: 'ИИ команда (itsworking)',
+          sub: '<div class="pill">Общий бэклог<code>route:itsw/backlog</code></div><div class="pill">DevOps & Инфра<code>route:itsw/devops</code></div><div class="pill">Документы<code>route:itsw/docs</code></div>'
+        }, 
+        class: 'c-space' 
+      },
+      { 
+        id: 'ws_culture', 
+        type: 'custom',
+        position: { x: 205, y: 600 }, 
+        data: { 
+          label: 'Культура (ИИ и люди)',
+          sub: '<div class=\"pill\">🎓 Учи ИИ (Дятлова)<code>route:culture/uchi</code></div><div class=\"pill\">⭐ Амбассадоры (Нехта)<code>route:culture/ambass</code></div><div class=\"pill\">🎤 Ивенты & Мастерские<code>route:culture/events</code></div>'
+        }, 
+        class: 'c-space' 
+      },
+      { 
+        id: 'ws_scout', 
+        type: 'custom',
+        position: { x: 390, y: 600 }, 
+        data: { 
+          label: 'Скаутинг (Scout)',
+          sub: '<div class="pill">🔍 Рынок & Индустрия<code>route:scout/market</code></div><div class="pill">🌐 Скаутинг решений<code>route:scout/tech</code></div><div class="pill">👤 Лид: Д. Мелюков</div>'
+        }, 
+        class: 'c-space' 
+      },
+      { 
+        id: 'ws_agr', 
+        type: 'custom',
+        position: { x: 575, y: 600 }, 
+        data: { 
+          label: 'Портфельные проекты',
+          sub: '<div class="pill">📁 Папка АСГД<code>route:agr/asgd/*</code></div><div class="pill">📁 Папка ГОК<code>route:agr/gok/*</code></div>'
+        }, 
+        class: 'c-space' 
+      },
+      { 
+        id: 'ws_ml', 
+        type: 'custom',
+        position: { x: 760, y: 600 }, 
+        data: { 
+          label: 'ML Research (ailab)',
+          sub: '<div class="pill">Исследования<code>route:ml/research</code></div>'
+        }, 
+        class: 'c-space' 
+      },
+      { 
+        id: 'ws_dev', 
+        type: 'custom',
+        position: { x: 945, y: 600 }, 
+        data: { 
+          label: 'Подрядчики (roman)',
+          sub: '<div class="pill">Портал ИИ<code>route:dev/portal</code></div><div class="pill">Закупки<code>route:dev/zakupki</code></div>'
+        }, 
+        class: 'c-space' 
+      },
+      { 
+        id: 'ws_data', 
+        type: 'custom',
+        position: { x: 1130, y: 600 }, 
+        data: { 
+          label: 'Данные (data)',
+          sub: '<div class="pill">DataMesh & ETL<code>route:data/mesh</code></div>'
+        }, 
+        class: 'c-space' 
+      },
+
+      // Standalone
+      { id: 'ws_inno', type: 'custom', position: { x: 1330, y: 600 }, data: { label: 'Продуктовый комитет', sub: 'Отдельный контур' }, class: 'c-aside' },
+      { id: 'ws_1c', type: 'custom', position: { x: 1330, y: 690 }, data: { label: '1С Спейс', sub: 'Отдельный контур' }, class: 'c-aside' },
+
+      // RETURN LOOP
+      { id: 'ws_return', type: 'custom', position: { x: 450, y: 850 }, data: { label: 'Задача в проекте: Done', sub: 'Мост опрашивает статус &rarr; отчёт в SD' }, class: 'c-hub' },
+      { id: 'sd_final', type: 'custom', position: { x: 450, y: 950 }, data: { label: 'Финальный ответ клиенту', sub: 'Оператор отправляет !client • SD закрыт' }, class: 'c-human' }
+    ])
+
+    const edges = ref([
+      { id: 'e_c1', source: 'ch_mail', target: 'sd_hub' },
+      { id: 'e_c2', source: 'ch_tg', target: 'sd_hub' },
+      { id: 'e_c3', source: 'ch_owui', target: 'sd_hub' },
+      { id: 'e_c4', source: 'ch_ambass', target: 'sd_hub' },
+
+      { id: 'e_h_t', source: 'sd_hub', target: 'sd_triage' },
+
+      { id: 'e_t_kb', source: 'sd_triage', target: 'kb_faq' },
+      { id: 'e_kb_ans', source: 'kb_faq', target: 'sd_fast_reply' },
+      { id: 'e_ans_wait', source: 'sd_fast_reply', target: 'sd_waiting' },
+      { id: 'e_wait_ok', source: 'sd_waiting', target: 'sd_closed_1', label: 'Помогло' },
+      { id: 'e_wait_fail', source: 'sd_waiting', target: 'sd_approve', label: 'Не помогло' },
+
+      { id: 'e_t_app', source: 'sd_triage', target: 'sd_approve' },
+      { id: 'e_app_out', source: 'sd_approve', target: 'sd_bridge_out', label: '«Передать»' },
+
+      { id: 'e_w1', source: 'sd_bridge_out', target: 'ws_itsw' },
+      { id: 'e_w_cult', source: 'sd_bridge_out', target: 'ws_culture' },
+      { id: 'e_w_scout', source: 'sd_bridge_out', target: 'ws_scout' },
+      { id: 'e_w2', source: 'sd_bridge_out', target: 'ws_agr' },
+      { id: 'e_w3', source: 'sd_bridge_out', target: 'ws_ml' },
+      { id: 'e_w4', source: 'sd_bridge_out', target: 'ws_dev' },
+      { id: 'e_w5', source: 'sd_bridge_out', target: 'ws_data' },
+
+      { id: 'e_ret_dev', source: 'ws_dev', target: 'ws_return' },
+      { id: 'e_ret_fin', source: 'ws_return', target: 'sd_final' }
+    ])
+
+    const { onPaneReady, onNodesInitialized } = useVueFlow()
+    onPaneReady(({ fitView }) => {
+      setTimeout(() => fitView({ padding: 0.15 }), 60)
+    })
+    onNodesInitialized(({ fitView }) => {
+      fitView({ padding: 0.15 })
+    })
+
+    return { nodes, edges, Position, selectedNode, onNodeClick }
+  }
+})
+
+app.mount('#app')
+</script>
+</body>
+</html>
