@@ -57,9 +57,9 @@ useSeo({
           <dd class="text-default">
             Пришлите документы или ссылки, контакты на странице
             <NuxtLink
-              to="/komanda/obrashchenie"
+              to="/faq"
               class="underline underline-offset-4 decoration-accented hover:decoration-current"
-            >«Куда обратиться»</NuxtLink>
+            >«Частые вопросы»</NuxtLink>
           </dd>
         </dl>
       </div>

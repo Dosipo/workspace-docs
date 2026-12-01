@@ -6,11 +6,11 @@ const appConfig = useAppConfig();
 
 const tasks = [
   { label: "Получить доступ к ИИ-платформе", to: "/instrumenty/ii-platforma/registraciya" },
-  { label: "Выбрать модель под задачу", to: "/instrumenty/ii-platforma/vybor-modeli" },
+  { label: "Выбрать модель под задачу", to: "/modeli" },
   { label: "Подключить Claude Code в VSCode", to: "/instrumenty/vayb-koding/vscode/claude-code" },
   { label: "Пройти гейт проекта ГОК", to: "/proekty-dobychi/gok-standart" },
   { label: "Найти ГОСТ или СП для изысканий", to: "/normativy" },
-  { label: "Взять шаблон документа", to: "/spravochnik/shablony" },
+  { label: "Взять шаблон документа", to: "/shablony" },
 ];
 </script>
 
@@ -23,7 +23,7 @@ const tasks = [
       <p v-if="props.description" class="max-w-2xl text-base/7 text-muted">{{ props.description }}</p>
       <div class="flex flex-wrap items-center gap-2">
         <NuxtLink
-          to="/nachalo-raboty/onboarding"
+          to="/nachalo-raboty"
           class="inline-flex h-9 items-center rounded-md bg-inverted px-3.5 text-sm text-inverted hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >Начать работу</NuxtLink>
         <button

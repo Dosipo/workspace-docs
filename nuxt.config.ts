@@ -21,10 +21,14 @@ export default defineNuxtConfig({
   },
   routeRules: {
     // Начало работы
-    '/introduction': { redirect: '/nachalo-raboty/introduction' },
-    '/obzor': { redirect: '/nachalo-raboty/obzor' },
-    '/onboarding': { redirect: '/nachalo-raboty/onboarding' },
-    '/onboarding/**': { redirect: '/nachalo-raboty/onboarding/**' },
+    '/introduction': { redirect: '/nachalo-raboty' },
+    '/obzor': { redirect: '/nachalo-raboty' },
+    '/onboarding': { redirect: '/nachalo-raboty' },
+    '/onboarding/**': { redirect: '/nachalo-raboty' },
+    '/nachalo-raboty/introduction': { redirect: '/nachalo-raboty' },
+    '/nachalo-raboty/obzor': { redirect: '/nachalo-raboty' },
+    '/nachalo-raboty/onboarding': { redirect: '/nachalo-raboty' },
+    '/nachalo-raboty/onboarding/**': { redirect: '/nachalo-raboty' },
     // Инструменты
     '/ii-platforma': { redirect: '/instrumenty/ii-platforma' },
     '/ii-platforma/**': { redirect: '/instrumenty/ii-platforma/**' },
@@ -34,13 +38,29 @@ export default defineNuxtConfig({
     '/excel/**': { redirect: '/instrumenty/excel/**' },
     '/n8n': { redirect: '/instrumenty/n8n' },
     '/n8n/**': { redirect: '/instrumenty/n8n/**' },
+    '/instrumenty/ii-platforma/vybor-modeli': { redirect: '/modeli' },
+    '/instrumenty/ii-platforma/analiz-chata': { redirect: '/instrumenty/ii-platforma/rabota-v-chate' },
+    '/instrumenty/ii-platforma/rabota-s-faylami': { redirect: '/instrumenty/ii-platforma/rabota-v-chate' },
+    '/instrumenty/ii-platforma/kanaly': { redirect: '/instrumenty/ii-platforma/rabota-v-chate' },
+    '/instrumenty/ii-platforma/razgranichenie-konteksta': { redirect: '/instrumenty/ii-platforma/rabota-v-chate' },
+    // Модели
+    '/instrumenty/claude': { redirect: '/modeli' },
+    '/instrumenty/claude/vybor-modeli': { redirect: '/modeli' },
+    '/instrumenty/claude/modeli': { redirect: '/modeli/claude' },
+    '/instrumenty/claude/benchmarki': { redirect: '/modeli/claude' },
+    '/spravochnik/modeli': { redirect: '/modeli' },
+    '/praktiki/modeli-kotorye-ispolzuem': { redirect: '/modeli' },
+    '/faq/claude': { redirect: '/faq/vybor-modeli' },
     // Практики
     '/luchshie-praktiki': { redirect: '/praktiki' },
     '/luchshie-praktiki/**': { redirect: '/praktiki/**' },
-    // Справочник
+    // Справочник и команда упразднены
     '/spravochnik/faq': { redirect: '/faq' },
     '/spravochnik/faq/**': { redirect: '/faq' },
-    '/modeli': { redirect: '/spravochnik/modeli' },
+    '/spravochnik/shablony': { redirect: '/shablony' },
+    '/spravochnik/shablony/**': { redirect: '/shablony/**' },
+    '/komanda': { redirect: '/faq' },
+    '/komanda/**': { redirect: '/faq' },
   },
   site: {
     name: 'База знаний Ареал Девелопмент'

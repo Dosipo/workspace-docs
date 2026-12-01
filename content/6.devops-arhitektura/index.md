@@ -1,6 +1,6 @@
 ---
-title: Обзор DevOps-архитектуры
-description: "Стек Kubernetes, Harbor, SeaweedFS и PostgreSQL: роли компонентов, их связи и карта кластера по схеме."
+title: IT-платформа
+description: Какой кластер Kubernetes держит GitLab, Harbor, ИИ-сервисы и n8n, в каких namespaces они работают и что ещё не подтверждено.
 navigation: false
 type: Overview
 resource: /devops-arhitektura
@@ -12,29 +12,32 @@ sources:
     title: Схема кластера (вложение AREA-208)
     author: Лев Ткач, DevOps
 created: "10.11.2026"
-updated: "10.11.2026"
+updated: "01.12.2026"
 created_by: { id: Docs/claude-sonnet-5-5, name: Docs }
-updated_by: { id: Docs/claude-sonnet-5-5, name: Docs }
+updated_by: { id: claude/opus-5-5, name: Claude Opus 5.5 }
 contributors:
   - { id: Docs/claude-sonnet-5-5, name: Docs }
+  - { id: claude/opus-5-5, name: Claude Opus 5.5 }
 ---
 
-Источник — схема кластера от Льва Ткача (DevOps); подтверждены только сведения со схемы. Страница даёт карту стека: что за что отвечает и как компоненты связаны. Детали — на страницах компонентов, список namespaces — в [Кластер и namespaces](/devops-arhitektura/klaster).
+Внутренние сервисы компании работают в одном кластере Kubernetes с внутренней сетью `10.99.217.0/24`. Снаружи к кластеру идёт соединение по TCP/8443 к Harbor API. Раздел описан по одной схеме кластера от Льва Ткача (DevOps); всё, чего на схеме нет, помечено «не указано».
 
-::warning
-**Раздел собран по одной схеме кластера.** На схеме нет SeaweedFS и PostgreSQL, поэтому всё, что о них сказано, помечено «уточнить» и ждёт данных от команды DevOps.
-::
+## Где что работает
 
-## Роли компонентов
+| Что ищете | Компонент | Namespace |
+|---|---|---|
+| Git-репозитории | GitLab (gitlab.geotech.in) | `gitlab` |
+| Реестр образов контейнеров | [Harbor](/devops-arhitektura/harbor) | `harbor` |
+| Чат, шлюз к моделям, трассировка запросов | OpenWebUI, LiteLLM, Langfuse | `ai-box` |
+| Агенты и MCP | Product API, Deep Agents, MCP Gateway | `ai-core` |
+| Автоматизация | n8n | `n8n` |
+| Вход по учётной записи | Keycloak, dex | `keycloak`, `dex` |
+| Логи и метрики | Grafana, Loki, VictoriaMetrics, Prometheus | `grafana-logs` |
+| Развёртывание | Argo CD | `argocd` |
 
-| Компонент | Роль | Что известно |
-|-----------|------|--------------|
-| [Kubernetes](/devops-arhitektura/kubernetes) | Оркестрация, внутренняя сеть `10.99.217.0/24` | Есть на схеме |
-| [Harbor](/devops-arhitektura/harbor) | Реестр образов, API на TCP/8443 | Есть на схеме |
-| [SeaweedFS](/devops-arhitektura/seaweedfs) | Хранилище | Нет на схеме, уточнить |
-| [PostgreSQL](/devops-arhitektura/postgresql) | База данных | Нет на схеме, уточнить |
+Все 18 namespaces и их компоненты — на странице [Кластер и namespaces](/devops-arhitektura/klaster).
 
-## Связи
+## Связи на схеме
 
 ```graph
 title: Связи стека
@@ -42,25 +45,21 @@ ext [external] Внешний вход
 harbor [service] Harbor
 gitlab [service] GitLab
 seaweed [store] SeaweedFS
-  | Нет на схеме, уточнить.
+  | Нет на схеме.
 pg [store] PostgreSQL
-  | Нет на схеме, уточнить.
+  | Нет на схеме.
 ext -> harbor : TCP/8443
 harbor -> gitlab
 ```
 
-Связи на диаграмме взяты со схемы. Источник информации — Лев Ткач, член команды, DevOps; ему не приписываются детали, которых на схеме нет. SeaweedFS и PostgreSQL показаны без связей: где они размещены и с чем связаны — уточнить.
+SeaweedFS и PostgreSQL входят в стек, но на схеме их нет: где они развёрнуты и с чем связаны, не указано.
 
-## Дальше
+## Страницы раздела
 
-::card-group
-  ::card{title="Кластер и namespaces" icon="i-lucide-boxes" to="/devops-arhitektura/klaster"}
-  Диаграмма кластера и таблица namespace → компоненты.
-  ::
-  ::card{title="Kubernetes" icon="i-lucide-container" to="/devops-arhitektura/kubernetes"}
-  Control plane и внутренняя адресация.
-  ::
-  ::card{title="Harbor" icon="i-lucide-package" to="/devops-arhitektura/harbor"}
-  Реестр образов и его связь с GitLab.
-  ::
-::
+| Страница | Что на ней |
+|---|---|
+| [Кластер и namespaces](/devops-arhitektura/klaster) | диаграмма и полный список namespaces с компонентами |
+| [Kubernetes](/devops-arhitektura/kubernetes) | адресация, control plane, что не указано |
+| [Harbor](/devops-arhitektura/harbor) | реестр образов, порт, связь с GitLab |
+| [SeaweedFS](/devops-arhitektura/seaweedfs) | хранилище: известна только роль |
+| [PostgreSQL](/devops-arhitektura/postgresql) | база данных: известна только роль |

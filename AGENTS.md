@@ -1,0 +1,11 @@
+# База знаний Ареал Девелопмент
+
+Сайт wiki.multicaareal.ru на Nuxt 4 и Docus 5. Страницы лежат в `content/`, адрес страницы равен пути файла без числовых префиксов и `.md`.
+
+Правила для авторов и агентов, которые пишут в базу:
+
+- [docs/authoring.md](docs/authoring.md): frontmatter, заголовки, навигация, шаблон страницы.
+- [docs/visualizations.md](docs/visualizations.md): схемы, графики, карты и календарные планы блоками docus-viz.
+- [docs/okf.md](docs/okf.md): спецификация Open Knowledge Format, на которой основан frontmatter.
+
+Каталог разделов и права доступа: `lib/spaces.ts`. Проверки перед коммитом: `npm test`, `npm run viz:check`.

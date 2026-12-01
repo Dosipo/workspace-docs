@@ -12,13 +12,14 @@ describe("MCP scope", () => {
     expect(inScope("/grr", scope)).toBe(false);
   });
 
-  it("a space scope uses catalog roots, nested spaces excluded", () => {
+  it("a space scope uses catalog roots", () => {
     const ai = parseScope({ space: "ai" });
     const dobycha = parseScope({ space: "dobycha" });
     if ("error" in ai || "error" in dobycha) throw new Error("known spaces");
     expect(inScope("/faq/dostup", ai)).toBe(true);
     expect(inScope("/instrumenty/ii-platforma", ai)).toBe(true);
-    expect(inScope("/instrumenty/n8n/start", ai)).toBe(false);
+    expect(inScope("/instrumenty/n8n/start", ai)).toBe(true);
+    expect(inScope("/devops-arhitektura/harbor", ai)).toBe(false);
     expect(inScope("/proekty-dobychi/gok-standart", dobycha)).toBe(true);
     expect(inScope("/proekty-dobychi/gok-standart", ai)).toBe(false);
   });

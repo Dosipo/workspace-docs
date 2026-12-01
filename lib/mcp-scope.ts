@@ -23,7 +23,7 @@ export function parseScope(query: { space?: unknown, path?: unknown }): McpScope
 }
 
 // A page belongs to the space whose root is the longest match, as in the sidebar,
-// so /instrumenty/n8n is in "n8n" and not in "ai".
+// so a page under a nested space root is not counted in the parent space.
 export function inScope(pagePath: string, scope: McpScope): boolean {
   if (scope.kind === 'all') return true
   if (scope.kind === 'path') return scope.path === '/' || isWithin(pagePath, scope.path)

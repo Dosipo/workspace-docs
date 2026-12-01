@@ -4,8 +4,8 @@ import { SPACES_REGISTRY } from "~/spaces.config";
 import { DEFAULT_SPACES_POLICY, isPathAuthorized } from "~/server/utils/auth";
 
 describe("spaces catalog", () => {
-  it("keeps all 16 spaces with unique ids in known clusters", () => {
-    expect(SPACES).toHaveLength(16);
+  it("keeps 15 spaces with unique ids in known clusters", () => {
+    expect(SPACES).toHaveLength(15);
     expect(new Set(SPACES.map((s) => s.id)).size).toBe(SPACES.length);
     for (const space of SPACES) expect(CLUSTERS).toContain(space.cluster);
   });
@@ -18,7 +18,8 @@ describe("spaces catalog", () => {
   });
 
   it("matches the most specific space for a path", () => {
-    expect(matchSpace("/instrumenty/vayb-koding/git", SPACES)?.id).toBe("vibe");
+    expect(matchSpace("/instrumenty/vayb-koding/git", SPACES)?.id).toBe("ai");
+    expect(matchSpace("/devops-arhitektura/harbor", SPACES)?.id).toBe("devops");
     expect(matchSpace("/instrumenty/excel", SPACES)?.id).toBe("ai");
     expect(matchSpace("/grr/polevye-raboty", SPACES)?.id).toBe("grr");
     expect(matchSpace("/grrx", SPACES)).toBeUndefined();

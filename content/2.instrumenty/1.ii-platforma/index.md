@@ -1,6 +1,6 @@
 ---
 title: ИИ-платформа
-description: Корпоративная ИИ-платформа - регистрация, агенты, модели, работа с файлами и каналами.
+description: Корпоративный чат с ИИ-моделями и агентами — адрес, доступ и список инструкций по работе в нём.
 navigation: false
 type: Overview
 resource: /instrumenty/ii-platforma
@@ -8,24 +8,21 @@ tags: [ai-platform, corporate-ai]
 generated: { by: human:dosipo, at: "2026-11-02T13:11:59Z" }
 status: stable
 created: "02.11.2026"
-updated: "02.11.2026"
+updated: "01.12.2026"
 created_by: { id: human:dosipo, name: Даниил Осипов }
-updated_by: { id: human:dosipo, name: Даниил Осипов }
+updated_by: { id: claude/opus-5-5, name: Claude Opus 5.5 }
 contributors:
   - { id: human:dosipo, name: Даниил Осипов }
   - { id: claude/opus-5-5, name: Claude Opus 5.5 }
   - { id: multica-agent/multica, name: multica-agent }
 ---
 
-Корпоративная ИИ-платформа доступна по адресу: **https://chat.geotech.user.events/**
+ИИ-платформа — корпоративный чат с языковыми моделями и агентами на базе Open WebUI. Адрес: https://chat.geotech.user.events. Вход — через корпоративную учётную запись Keycloak.
 
-## Разделы
-
-- [Регистрация](/instrumenty/ii-platforma/registraciya) — как зарегистрироваться и получить доступ
-- [Какую выбрать модель](/instrumenty/ii-platforma/vybor-modeli) — сравнение моделей, когда что использовать
-- [Агенты ИИ-платформы](/instrumenty/ii-platforma/agenty) — специализированные агенты и их возможности
-- [Анализ чата](/instrumenty/ii-platforma/analiz-chata) — проверка ответов одной модели другой моделью
-- [Как работать с файлами](/instrumenty/ii-platforma/rabota-s-faylami) — Daytona Sandbox и работа с документами
-- [Работа с каналами](/instrumenty/ii-platforma/kanaly) — создание каналов, вызов моделей через @
-- [Разграничение контекста](/instrumenty/ii-platforma/razgranichenie-konteksta) — файлы, базы знаний, сброс контекста
-- [Как создать специализированную модель](/instrumenty/ii-platforma/specializirovannaya-model) — настройка собственного ассистента
+| Задача | Страница |
+|---|---|
+| Получить доступ | [Регистрация](/instrumenty/ii-platforma/registraciya) |
+| Выбрать модель под задачу | [Как выбрать модель](/modeli) |
+| Распознать текст, расшифровать аудио, поручить многошаговую задачу | [Агенты ИИ-платформы](/instrumenty/ii-platforma/agenty) |
+| Прикрепить файл, вести канал, сбросить контекст, проверить ответ | [Работа в чате](/instrumenty/ii-platforma/rabota-v-chate) |
+| Сохранить свои инструкции и базу знаний как отдельного ассистента | [Как создать специализированную модель](/instrumenty/ii-platforma/specializirovannaya-model) |
