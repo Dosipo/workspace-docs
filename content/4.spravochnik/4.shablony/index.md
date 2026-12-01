@@ -48,7 +48,7 @@ updated_by: { id: human:dosipo, name: Даниил Осипов }
 title: Название шаблона
 description: Краткое назначение документа
 type: Template
-status: active
+status: stable
 template:
   id: tpl-unique-id
   code: КОД-01
