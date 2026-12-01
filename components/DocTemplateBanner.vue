@@ -27,8 +27,6 @@ const templateData = computed(() => {
     reviewBefore: t.review_before || meta.value?.review_before || props.page?.review_before || '',
     status: t.status || props.page?.status || meta.value?.status || 'stable',
     supersededBy: t.superseded_by || props.page?.superseded_by || meta.value?.superseded_by || '',
-    category: t.category || meta.value?.category || '',
-    purpose: t.purpose || meta.value?.purpose || props.page?.description || '',
     downloadUrl: t.download_url || meta.value?.download_url || '',
     downloadName: t.download_name || meta.value?.download_name || 'Бланк документа',
     history: Array.isArray(t.history) ? t.history : (Array.isArray(meta.value?.history) ? meta.value.history : [])
@@ -36,29 +34,27 @@ const templateData = computed(() => {
 })
 
 const showHistory = ref(false)
-const actionClass = 'inline-flex items-center gap-1.5 rounded border border-default/60 bg-default/40 px-2 py-1 text-xs text-highlighted hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary data-pending:opacity-60'
+const actionClass = 'rounded text-xs text-muted hover:text-highlighted underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary data-pending:opacity-60'
 const copied = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | null = null
 
-// Status styling (muted tints, no bold, status on top)
-const statusConfig = computed(() => {
-  const s = templateData.value.status
-  if (s === 'deprecated' || Boolean(templateData.value.supersededBy)) {
-    return {
-      label: 'Архивная редакция (устарел)',
-      badgeClass: 'bg-error/10 text-error-highlighted border-error/30'
-    }
-  }
-  if (s === 'draft') {
-    return {
-      label: 'Черновик шаблона',
-      badgeClass: 'bg-warning/10 text-warning-highlighted border-warning/30'
-    }
-  }
-  return {
-    label: 'Действующий шаблон',
-    badgeClass: 'bg-success/10 text-success-highlighted border-success/30'
-  }
+const STATUS_LABEL: Record<string, string> = { draft: 'Черновик', deprecated: 'Устарел' }
+const statusLabel = computed(() =>
+  templateData.value.supersededBy ? STATUS_LABEL.deprecated : STATUS_LABEL[templateData.value.status] ?? '')
+
+function ruDate(value: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : value
+}
+
+const facts = computed(() => {
+  const t = templateData.value
+  return [
+    t.code,
+    `v${t.version}`,
+    t.effectiveFrom && `действует с ${ruDate(t.effectiveFrom)}`,
+    t.reviewBefore && `пересмотр до ${ruDate(t.reviewBefore)}`,
+  ].filter(Boolean)
 })
 
 async function copyTemplateMarkdown() {
@@ -80,145 +76,48 @@ async function copyTemplateMarkdown() {
 </script>
 
 <template>
-  <div
+  <Collapsible
     v-if="isTemplate"
-    class="mb-8 rounded-lg border border-default/70 bg-muted/10 p-5 text-sm"
+    v-model:open="showHistory"
+    class="mb-8 border-y border-default/50 py-2 text-xs text-muted"
   >
-    <!-- Top row: Status, Type and Version -->
-    <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-default/40">
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Status badge on top -->
-        <span
-          class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border"
-          :class="statusConfig.badgeClass"
-        >
-          {{ statusConfig.label }}
-        </span>
-
-        <!-- Template badge -->
-        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-muted/20 text-muted border border-default/50">
-          Шаблон документа
-        </span>
-
-        <!-- Code if present -->
-        <span
-          v-if="templateData.code"
-          class="text-xs text-muted font-mono bg-default/40 px-1.5 py-0.5 rounded"
-        >
-          {{ templateData.code }}
-        </span>
-      </div>
-
-      <!-- Version & Category -->
-      <div class="flex items-center gap-2 text-xs text-muted">
-        <span v-if="templateData.category" class="hidden sm:inline">
-          {{ templateData.category }}
-        </span>
-        <span class="font-medium text-highlighted bg-default/40 px-2 py-0.5 rounded border border-default/40">
-          v{{ templateData.version }}
-        </span>
-      </div>
-    </div>
-
-    <!-- Warning if superseded -->
-    <div
-      v-if="templateData.supersededBy"
-      class="mt-3 p-3 rounded border border-error/30 bg-error/5 text-xs text-error-highlighted flex items-start gap-2"
-    >
-      <UIcon name="i-lucide-alert-octagon" class="size-4 shrink-0 mt-0.5" />
-      <div>
-        <span>Документ перенесен в архив. Действующая редакция: </span>
-        <NuxtLink :to="templateData.supersededBy" class="underline underline-offset-2 font-medium">
-          {{ templateData.supersededBy }}
-        </NuxtLink>
-      </div>
-    </div>
-
-    <!-- Middle: Purpose and Dates -->
-    <div class="mt-3.5 space-y-2">
-      <p v-if="templateData.purpose" class="text-xs sm:text-sm text-muted leading-relaxed">
-        {{ templateData.purpose }}
-      </p>
-
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted pt-1">
-        <span v-if="templateData.effectiveFrom">
-          Действует с: {{ templateData.effectiveFrom }}
-        </span>
-        <span v-if="templateData.reviewBefore">
-          Срок пересмотра: до {{ templateData.reviewBefore }}
-        </span>
-        <span v-if="templateData.history.length">
-          Редакций в истории: {{ templateData.history.length }}
-        </span>
-      </div>
-    </div>
-
-    <Collapsible v-model:open="showHistory" class="mt-4 pt-3 border-t border-default/40">
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2">
-          <Button
-            :class="actionClass"
-            @click="copyTemplateMarkdown"
-          >
-            <UIcon name="i-lucide-copy" class="size-3.5" aria-hidden="true" />
-            {{ copied ? 'Скопировано' : 'Скопировать разметку' }}
-          </Button>
-
-          <a
-            v-if="templateData.downloadUrl"
-            :href="templateData.downloadUrl"
-            target="_blank"
-            rel="noopener"
-            :class="actionClass"
-          >
-            <UIcon name="i-lucide-download" class="size-3.5" aria-hidden="true" />
-            {{ templateData.downloadName }}
-          </a>
-        </div>
-
-        <CollapsibleTrigger
-          v-if="templateData.history.length"
+    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <span v-if="statusLabel" class="text-highlighted">{{ statusLabel }}</span>
+      <span v-for="fact in facts" :key="fact" class="whitespace-nowrap">{{ fact }}</span>
+      <span class="ml-auto flex flex-wrap items-baseline gap-x-3">
+        <Button :class="actionClass" @click="copyTemplateMarkdown">
+          {{ copied ? 'Скопировано' : 'Скопировать разметку' }}
+        </Button>
+        <a
+          v-if="templateData.downloadUrl"
+          :href="templateData.downloadUrl"
+          target="_blank"
+          rel="noopener"
           :class="actionClass"
         >
-          История версий ({{ templateData.history.length }})
-          <span aria-hidden="true" class="text-muted">{{ showHistory ? '▴' : '▾' }}</span>
+          {{ templateData.downloadName }}
+        </a>
+        <CollapsibleTrigger v-if="templateData.history.length > 1" :class="actionClass">
+          История ({{ templateData.history.length }})
         </CollapsibleTrigger>
-      </div>
+      </span>
+    </div>
 
-      <CollapsiblePanel
-        v-if="templateData.history.length"
-        class="mt-3.5 pt-3 border-t border-default/30 space-y-2.5"
-      >
-        <div class="text-xs text-muted">
-          Хронология редакций
-        </div>
+    <p v-if="templateData.supersededBy" class="mt-1">
+      Действующая редакция:
+      <NuxtLink :to="templateData.supersededBy" class="text-highlighted underline underline-offset-2">
+        {{ templateData.supersededBy }}
+      </NuxtLink>
+    </p>
 
-        <ol class="space-y-2">
-          <li
-            v-for="item in templateData.history"
-            :key="item.version"
-            class="p-2.5 rounded border border-default/40 bg-default/20 text-xs space-y-1"
-          >
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-medium text-highlighted">
-                v{{ item.version }}
-              </span>
-              <span v-if="item.version === templateData.version" class="text-[10px] px-1.5 rounded bg-success/10 text-success-highlighted border border-success/30">
-                текущая
-              </span>
-              <span v-if="item.date" class="text-muted">
-                {{ item.date }}
-              </span>
-              <span v-if="item.author" class="text-muted">
-                ({{ item.author }})
-              </span>
-            </div>
-            <p v-if="item.summary || item.comment" class="my-0 text-muted leading-relaxed">
-              {{ item.summary || item.comment }}
-            </p>
-          </li>
-        </ol>
-      </CollapsiblePanel>
-    </Collapsible>
-  </div>
+    <CollapsiblePanel v-if="templateData.history.length > 1">
+      <ol class="mt-2 space-y-1">
+        <li v-for="item in templateData.history" :key="item.version">
+          <span class="font-mono">v{{ item.version }}</span>
+          <span v-if="item.date">, {{ item.date }}</span>
+          <span v-if="item.summary || item.comment"> — {{ item.summary || item.comment }}</span>
+        </li>
+      </ol>
+    </CollapsiblePanel>
+  </Collapsible>
 </template>

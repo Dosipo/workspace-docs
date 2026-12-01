@@ -5,7 +5,7 @@ navigation: false
 type: Overview
 resource: /grr
 tags: [grr, geology, exploration, reserves, gkzn]
-generated: { by: human:dosipo, at: "2026-12-01T18:01:10+03:00" }
+generated: { by: human:dosipo, at: "2026-11-25T00:00:00Z" }
 status: stable
 created: "25.11.2026"
 updated: "25.11.2026"

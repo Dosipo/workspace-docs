@@ -10,12 +10,10 @@ defineProps<{
 
 <template>
   <span
-    class="inline-flex items-center gap-1.5 px-2 py-0.5 my-0.5 rounded border border-primary/25 bg-primary/5 text-xs text-highlighted font-normal align-middle"
+    class="inline-flex items-baseline gap-1 rounded bg-elevated px-1.5 text-[0.85em] text-toned align-baseline"
   >
-    <UIcon name="i-lucide-pencil-line" class="size-3 text-muted shrink-0" />
-    <span class="font-medium text-highlighted">{{ label }}</span>
-    <span v-if="required" class="text-error-highlighted text-[11px]" title="Обязательное поле">*</span>
-    <span v-if="hint" class="text-muted text-[11px]">({{ hint }})</span>
-    <span v-if="example" class="text-muted/70 text-[10px] font-mono">напр. {{ example }}</span>
+    <span>{{ label }}<span v-if="required" class="text-muted" title="Обязательное поле">*</span></span>
+    <span v-if="hint" class="text-muted">{{ hint }}</span>
+    <span v-if="example" class="text-muted">напр. {{ example }}</span>
   </span>
 </template>

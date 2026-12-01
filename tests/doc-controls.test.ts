@@ -57,17 +57,17 @@ test("an agent can read a template's history and copy its markup", async () => {
     },
   });
 
-  expectNamed(["Скопировать разметку", "История версий (2)"]);
-  expect(screen.queryByText("Первая редакция")).toBeNull();
+  expectNamed(["Скопировать разметку", "История (2)"]);
+  expect(screen.queryByText("Первая редакция", { exact: false })).toBeNull();
 
   const result = await agent.act({
     steps: [
-      { ref: "История версий (2)", action: "setOpen", args: [true] },
+      { ref: "История (2)", action: "setOpen", args: [true] },
       { ref: "Скопировать разметку", action: "press", args: [] },
     ],
   });
   expect(result.ok, result.error?.message).toBe(true);
-  expect(screen.getByText("Первая редакция")).toBeTruthy();
+  expect(screen.getByText("— Первая редакция", { exact: false })).toBeTruthy();
   expect(globalThis.$fetch).toHaveBeenCalledWith("/raw/spravochnik/shablony/dogovor.md");
 });
 
