@@ -42,10 +42,8 @@ export default defineNuxtConfig({
     '/spravochnik/faq/**': { redirect: '/faq' },
     '/modeli': { redirect: '/spravochnik/modeli' },
   },
-  vite: {
-    server: {
-      allowedHosts: true
-    }
+  site: {
+    name: 'База знаний Ареал Девелопмент'
   },
   css: ['~/assets/css/main.css', '~/assets/css/custom.css'],
   icon: {
@@ -100,6 +98,9 @@ export default defineNuxtConfig({
     }
   },
   vite: {
+    server: {
+      allowedHosts: true
+    },
     build: {
       minify: 'esbuild',
       rollupOptions: {

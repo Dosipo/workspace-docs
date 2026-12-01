@@ -70,7 +70,7 @@ const menuItem =
           payload="Навигация (⌘B)"
           :aria-label="isSidebarOpen ? 'Скрыть навигацию' : 'Показать навигацию'"
           :aria-pressed="isSidebarOpen"
-          :class="[iconButton, 'hidden sm:inline-flex']"
+          :class="[iconButton, 'max-sm:hidden']"
           @click="toggleSidebar"
         >
           <UIcon
