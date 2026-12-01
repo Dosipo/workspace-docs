@@ -23,7 +23,7 @@ const selectedStatus = ref<string | null>('all')
 
 const statusItems = [
   { value: 'all', label: 'Все статусы' },
-  { value: 'active', label: 'Действующие' },
+  { value: 'stable', label: 'Действующие' },
   { value: 'draft', label: 'Черновики' },
   { value: 'deprecated', label: 'Архивные' }
 ]

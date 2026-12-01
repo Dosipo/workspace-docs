@@ -25,7 +25,7 @@ const templateData = computed(() => {
     version: t.version || meta.value?.version || '1.0',
     effectiveFrom: t.effective_from || meta.value?.effective_from || meta.value?.created || '',
     reviewBefore: t.review_before || meta.value?.review_before || props.page?.review_before || '',
-    status: t.status || props.page?.status || meta.value?.status || 'active',
+    status: t.status || props.page?.status || meta.value?.status || 'stable',
     supersededBy: t.superseded_by || props.page?.superseded_by || meta.value?.superseded_by || '',
     category: t.category || meta.value?.category || '',
     purpose: t.purpose || meta.value?.purpose || props.page?.description || '',

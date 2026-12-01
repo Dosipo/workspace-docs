@@ -8,6 +8,8 @@ tags: [grr, geology, exploration, reserves, gkzn]
 status: stable
 created: "25.11.2026"
 updated: "25.11.2026"
+created_by: { id: human:dosipo, name: Даниил Осипов }
+updated_by: { id: human:dosipo, name: Даниил Осипов }
 ---
 
 ::section-hero{title="Геологоразведочные работы" description="Методология, регламенты стадийности, полевые исследования, документация керна и подготовка отчетов для ГКЗ/ТКЗ."}

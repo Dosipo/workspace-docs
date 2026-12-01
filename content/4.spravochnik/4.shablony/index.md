@@ -12,6 +12,7 @@ contributors:
   - { id: human:dosipo, name: Даниил Осипов }
   - { id: kb-editor/claude-sonnet-5-5, name: Редактор базы знаний }
 tags: [templates, catalog, forms, documents, versioning]
+updated_by: { id: human:dosipo, name: Даниил Осипов }
 ---
 
 Единый реестр типовых форм, регламентов, технических заданий и отчётов компании. Шаблоны сопровождаются версионированием, фиксацией истории изменений и интерактивными плейсхолдерами для быстрого заполнения.

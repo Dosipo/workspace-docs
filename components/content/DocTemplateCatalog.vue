@@ -32,7 +32,7 @@ const templates = computed(() => {
         description: t.purpose || meta.purpose || doc.description || '',
         code: t.code || meta.code || '',
         version: t.version || meta.version || '1.0',
-        status: t.status || doc.status || meta.status || 'active',
+        status: t.status || doc.status || meta.status || 'stable',
         category: t.category || meta.category || 'Общие',
         effectiveFrom: t.effective_from || meta.effective_from || meta.created || '',
         reviewBefore: t.review_before || meta.review_before || doc.review_before || '',

@@ -8,6 +8,8 @@ tags: [mining, gok, construction, engineering, capex]
 status: stable
 created: "25.11.2026"
 updated: "25.11.2026"
+created_by: { id: human:dosipo, name: Даниил Осипов }
+updated_by: { id: human:dosipo, name: Даниил Осипов }
 ---
 
 ::section-hero{title="Проекты добычи и ГОК" description="Стандарты проектного управления строительством горно-обогатительных комбинатов, согласования ТЗ, гейты стадийности и мониторинг CAPEX."}
