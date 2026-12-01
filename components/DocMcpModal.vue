@@ -38,7 +38,7 @@ const scopeItems = computed(() => {
 
 const scopeHint = computed(() => {
   if (scope.value === "page")
-    return `Агент увидит страницу «${props.title || props.path || "Текущая статья"}»`;
+    return `Агент увидит страницу «${props.title || props.path || "Текущая статья"}» и её подстраницы`;
   if (scope.value === "space")
     return `Агент увидит раздел «${props.spaceLabel || props.spaceId}»`;
   return "Агент увидит все разделы базы";

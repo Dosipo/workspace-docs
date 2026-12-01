@@ -183,7 +183,7 @@ export const SPACES: Space[] = [
   }),
 ]
 
-const isWithin = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
+export const isWithin = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
 
 // The longest matching root wins, so a nested space takes priority over its parent.
 export function matchSpace<T extends Pick<Space, 'paths'>>(path: string, spaces: T[]): T | undefined {

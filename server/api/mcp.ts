@@ -1,5 +1,6 @@
 import { promises as fs } from "node:fs";
 import { resolve } from "node:path";
+import { describeScope, inScope, normalizePath, parseScope, type McpScope } from "../../lib/mcp-scope";
 
 export default defineEventHandler(async (event) => {
   const method = getMethod(event);
@@ -16,8 +17,15 @@ export default defineEventHandler(async (event) => {
   }
 
   const query = getQuery(event);
-  const scopedSpace = (query.space as string) || "";
-  const scopedPath = (query.path as string) || "";
+  const parsedScope = parseScope(query);
+  const scopeError = "error" in parsedScope ? parsedScope.error : null;
+  const scope: McpScope = "error" in parsedScope ? { kind: "all" } : parsedScope;
+  const scopedSpace = scope.kind === "space" ? scope.id : "";
+  const scopedPath = scope.kind === "path" ? scope.path : "";
+  const pageInScope = (path: string | undefined) =>
+    Boolean(path) && !/\/\./.test(path!) && inScope(path!, scope);
+  const outOfScope = (path: string) =>
+    `Документ "${path}" вне области этого подключения: ${describeScope(scope)}.`;
 
   // GET handler for status, discovery & instructions
   if (method === "GET") {
@@ -25,6 +33,10 @@ export default defineEventHandler(async (event) => {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
     });
+    if (scopeError) {
+      setResponseStatus(event, 400);
+      return { status: "error", error: scopeError };
+    }
     return {
       status: "online",
       protocolVersion: "2024-11-05",
@@ -36,6 +48,7 @@ export default defineEventHandler(async (event) => {
       scope: {
         space: scopedSpace || "all",
         path: scopedPath || "all",
+        description: describeScope(scope),
       },
       transport: "http-jsonrpc",
       endpoint: "/api/mcp",
@@ -75,6 +88,10 @@ export default defineEventHandler(async (event) => {
     return { jsonrpc: "2.0", id, error: { code, message } };
   }
 
+  if (scopeError) {
+    return err(-32602, scopeError);
+  }
+
   if (rpcMethod === "initialize") {
     const serverName = scopedPath
       ? `workspace-page:${scopedPath.replace(/^\//, "")}`
@@ -102,12 +119,7 @@ export default defineEventHandler(async (event) => {
   // MCP Resources: list
   if (rpcMethod === "resources/list") {
     const allPages = await queryCollection(event, "docs").all();
-    let filtered = allPages;
-    if (scopedPath) {
-      filtered = filtered.filter((p) => p.path === scopedPath);
-    } else if (scopedSpace) {
-      filtered = filtered.filter((p) => p.path?.startsWith(`/${scopedSpace}`));
-    }
+    const filtered = allPages.filter((p) => pageInScope(p.path));
     const authorized = filtered.filter((p) =>
       isPathAuthorized(p.path, currentUser.groups),
     );
@@ -125,7 +137,11 @@ export default defineEventHandler(async (event) => {
   // MCP Resources: read
   if (rpcMethod === "resources/read") {
     const uri = String(params?.uri || "");
-    const docPath = "/" + uri.replace(/^workspace-docs:\/\//, "");
+    const docPath = normalizePath(uri.replace(/^workspace-docs:\/\//, ""));
+
+    if (!pageInScope(docPath)) {
+      return err(-32001, outOfScope(docPath));
+    }
 
     if (!isPathAuthorized(docPath, currentUser.groups)) {
       return err(
@@ -155,11 +171,7 @@ export default defineEventHandler(async (event) => {
     const tools = [
       {
         name: "list-pages",
-        description: scopedPath
-          ? `List subpages related to ${scopedPath}. Filtered by security policies.`
-          : scopedSpace
-            ? `List accessible pages in space "${scopedSpace}". Filtered by Keycloak roles.`
-            : "List accessible pages in the workspace knowledge base. Filtered by security roles.",
+        description: `List accessible pages in ${describeScope(scope)}. Filtered by security roles.`,
         inputSchema: {
           type: "object",
           properties: {
@@ -169,15 +181,14 @@ export default defineEventHandler(async (event) => {
             },
             space: {
               type: "string",
-              description: "Filter by space ID (optional)",
+              description: "Narrow to a space ID from the catalog (optional, cannot widen the connection scope)",
             },
           },
         },
       },
       {
         name: "get-page",
-        description:
-          "Get the full structured content of a page by its path. Access is verified against security policies.",
+        description: `Get the full structured content of a page by its path, within ${describeScope(scope)}. Access is verified against security policies.`,
         inputSchema: {
           type: "object",
           properties: {
@@ -193,11 +204,7 @@ export default defineEventHandler(async (event) => {
       },
       {
         name: "search-knowledge",
-        description: scopedPath
-          ? `Search within document ${scopedPath} and linked articles.`
-          : scopedSpace
-            ? `Search within space "${scopedSpace}" with role-based access filtering.`
-            : "Hybrid search across the knowledge base with role-based access filtering.",
+        description: `Search ${describeScope(scope)} with role-based access filtering.`,
         inputSchema: {
           type: "object",
           properties: {
@@ -207,7 +214,7 @@ export default defineEventHandler(async (event) => {
             },
             space: {
               type: "string",
-              description: "Space ID to restrict search within (optional)",
+              description: "Narrow to a space ID from the catalog (optional, cannot widen the connection scope)",
             },
           },
           required: ["query"],
@@ -298,17 +305,16 @@ export default defineEventHandler(async (event) => {
     // Tool: list-pages
     if (toolName === "list-pages") {
       const allDocs = await queryCollection(event, "docs").all();
-      const targetSpace = args.space || scopedSpace;
-      const targetDir = args.dir;
+      const narrow = args.space ? parseScope({ space: args.space }) : null;
+      if (narrow && "error" in narrow) return err(-32602, narrow.error);
+      const targetDir = args.dir ? normalizePath(String(args.dir)) : "";
 
-      let filtered = allDocs;
-      if (targetSpace) {
-        filtered = filtered.filter((p) => p.path?.startsWith(`/${targetSpace}`));
-      } else if (targetDir) {
-        filtered = filtered.filter((p) => p.path?.includes(`/${targetDir}/`));
-      } else if (scopedPath) {
-        filtered = filtered.filter((p) => p.path?.startsWith(scopedPath));
-      }
+      const filtered = allDocs.filter(
+        (p) =>
+          pageInScope(p.path) &&
+          (!narrow || inScope(p.path, narrow)) &&
+          (!targetDir || p.path === targetDir || p.path.startsWith(`${targetDir}/`)),
+      );
 
       const authorizedPages = filtered
         .filter((page) => isPathAuthorized(page.path, currentUser.groups))
@@ -341,6 +347,10 @@ export default defineEventHandler(async (event) => {
         return err(-32602, "Missing required argument: path");
       }
 
+      if (!pageInScope(targetPath)) {
+        return ok({ content: [{ type: "text", text: outOfScope(targetPath) }], isError: true });
+      }
+
       if (!isPathAuthorized(targetPath, currentUser.groups)) {
         return ok({
           content: [
@@ -371,14 +381,12 @@ export default defineEventHandler(async (event) => {
     if (toolName === "search-knowledge") {
       const q = (args.query || "").trim().toLowerCase();
       const allPages = await queryCollection(event, "docs").all();
-      const targetSpace = args.space || scopedSpace;
+      const narrow = args.space ? parseScope({ space: args.space }) : null;
+      if (narrow && "error" in narrow) return err(-32602, narrow.error);
 
-      let filtered = allPages;
-      if (targetSpace) {
-        filtered = filtered.filter((p) => p.path?.startsWith(`/${targetSpace}`));
-      } else if (scopedPath) {
-        filtered = filtered.filter((p) => p.path?.startsWith(scopedPath));
-      }
+      const filtered = allPages.filter(
+        (p) => pageInScope(p.path) && (!narrow || inScope(p.path, narrow)),
+      );
 
       const authorized = filtered.filter((p) =>
         isPathAuthorized(p.path, currentUser.groups),
@@ -417,11 +425,12 @@ export default defineEventHandler(async (event) => {
     // Tool: get-backlinks
     if (toolName === "get-backlinks") {
       const targetPath = args.path || scopedPath;
-      const backlinks = await getAuthorizedBacklinks(
-        event,
-        targetPath,
-        currentUser.groups,
-      );
+      if (!pageInScope(targetPath)) {
+        return ok({ content: [{ type: "text", text: outOfScope(targetPath) }], isError: true });
+      }
+      const backlinks = (
+        await getAuthorizedBacklinks(event, targetPath, currentUser.groups)
+      ).filter((item) => pageInScope(item.path));
       return ok({
         content: [
           {
@@ -435,6 +444,9 @@ export default defineEventHandler(async (event) => {
     // Tool: suggest-edit (AI Agent or User Edit Suggestion)
     if (toolName === "suggest-edit") {
       const targetPath = args.path || scopedPath;
+      if (!pageInScope(targetPath)) {
+        return ok({ content: [{ type: "text", text: outOfScope(targetPath) }], isError: true });
+      }
       const suggestion = {
         id: `sug_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         timestamp: new Date().toISOString(),
