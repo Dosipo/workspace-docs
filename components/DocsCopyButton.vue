@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from '@ui-sdk/vue/toast'
 import { useClipboard } from '@vueuse/core'
 import { Button } from '@ui-sdk/vue/button'
 
@@ -10,7 +11,6 @@ const props = defineProps<{
 const { copy } = useClipboard()
 const copied = ref(false)
 const loading = ref(false)
-const toast = useToast()
 
 let timer: ReturnType<typeof setTimeout> | null = null
 
@@ -41,20 +41,10 @@ async function handleCopy() {
       copied.value = false
     }, 2000)
 
-    toast.add({
-      title: 'Markdown скопирован',
-      description: 'Текст страницы сохранен в буфер обмена',
-      icon: 'i-lucide-check',
-      color: 'neutral'
-    })
+    toast.success('Markdown скопирован', { description: 'Текст страницы сохранён в буфер обмена' })
   } catch (err: any) {
     console.error('Failed to copy markdown:', err)
-    toast.add({
-      title: 'Не удалось скопировать',
-      description: err?.data?.statusMessage || 'Доступ ограничен политикой безопасности',
-      icon: 'i-lucide-alert-triangle',
-      color: 'error'
-    })
+    toast.error('Не удалось скопировать', { description: err?.data?.statusMessage || 'Доступ ограничен политикой безопасности' })
   } finally {
     loading.value = false
   }

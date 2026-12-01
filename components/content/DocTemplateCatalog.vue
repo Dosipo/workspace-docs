@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { toast } from '@ui-sdk/vue/toast'
 import { useClipboard } from '@vueuse/core'
 import type { TemplateCard } from '~/types/template-card'
 
 const { copy } = useClipboard()
-const toast = useToast()
 
 const { data: allDocs, status: fetchStatus } = await useAsyncData('templates-catalog-data', async () => {
   try {
@@ -48,19 +48,9 @@ async function copyPath(path: string) {
   try {
     const text = await $fetch<string>(rawUrl)
     await copy(text)
-    toast.add({
-      title: 'Шаблон скопирован',
-      description: 'Текст шаблона скопирован в буфер обмена',
-      icon: 'i-lucide-check',
-      color: 'neutral'
-    })
+    toast.success('Шаблон скопирован', { description: 'Текст шаблона скопирован в буфер обмена' })
   } catch (err) {
-    toast.add({
-      title: 'Ошибка',
-      description: 'Не удалось загрузить шаблон',
-      icon: 'i-lucide-alert-triangle',
-      color: 'error'
-    })
+    toast.error('Ошибка', { description: 'Не удалось загрузить шаблон' })
   }
 }
 </script>

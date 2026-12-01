@@ -91,11 +91,18 @@ const TONE_TEXT: Record<string, string> = {
 
 // < 480px подпись стоит над значением; шире — две колонки «подпись | значение»
 const ROW = 'grid grid-cols-1 items-start gap-1 min-[480px]:grid-cols-[10rem_minmax(0,1fr)] min-[480px]:gap-3'
-const LABEL = 'flex items-center gap-2 text-muted'
-const LABEL_ICON = 'size-4 shrink-0'
-const VALUE = 'm-0 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pl-6 text-highlighted min-[480px]:pl-0'
+const LABEL = 'text-muted'
+const VALUE = 'm-0 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-highlighted'
 
 const yamlOpen = ref(false)
+const detailsOpen = ref(false)
+
+const lastChange = computed(() => view.value.updated?.day ?? view.value.created?.day ?? null)
+const summary = computed(() => [
+  view.value.type,
+  view.value.status?.label,
+  lastChange.value !== null ? `изменена ${formatOkfDate(lastChange.value)}` : null,
+].filter(Boolean).join(' · '))
 const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
 </script>
 
@@ -105,26 +112,26 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
     class="okf-meta not-prose mt-8 border-t border-default pt-4 text-sm"
     aria-label="О странице"
   >
-    <h2
-      class="mb-3 flex items-center gap-2 text-sm font-medium text-muted"
-    >
-      <UIcon
-        name="i-lucide-info"
-        class="size-4 shrink-0"
-      />
-      О странице
-    </h2>
+    <Collapsible v-model:open="detailsOpen">
+      <CollapsibleTrigger
+        class="flex w-full flex-wrap items-baseline gap-x-3 gap-y-1 rounded-sm text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <span class="text-muted hover:text-highlighted">{{ detailsOpen ? 'Скрыть сведения о странице' : 'О странице' }}</span>
+        <span class="text-xs text-dimmed">{{ summary }}</span>
+        <span
+          v-if="stale && stale.tone !== 'muted'"
+          class="text-xs"
+          :class="TONE_TEXT[stale.tone]"
+        >{{ stale.text }}</span>
+      </CollapsibleTrigger>
 
+      <CollapsiblePanel class="pt-3">
     <dl class="grid gap-3 min-[480px]:gap-2">
       <div
         v-if="view.type"
         :class="ROW"
       >
-        <dt :class="LABEL">
-          <UIcon
-            name="i-lucide-file-text"
-            :class="LABEL_ICON"
-          />Тип
+        <dt :class="LABEL">Тип
         </dt>
         <dd :class="VALUE">
           {{ view.type }}
@@ -135,11 +142,7 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
         v-if="view.status"
         :class="ROW"
       >
-        <dt :class="LABEL">
-          <UIcon
-            name="i-lucide-circle-check-big"
-            :class="LABEL_ICON"
-          />Статус
+        <dt :class="LABEL">Статус
         </dt>
         <dd :class="VALUE">
           <span
@@ -159,11 +162,7 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
         v-if="view.created"
         :class="ROW"
       >
-        <dt :class="LABEL">
-          <UIcon
-            name="i-lucide-calendar-plus"
-            :class="LABEL_ICON"
-          />Создана
+        <dt :class="LABEL">Создана
         </dt>
         <dd :class="VALUE">
           <time
@@ -182,11 +181,7 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
         v-if="view.updated"
         :class="ROW"
       >
-        <dt :class="LABEL">
-          <UIcon
-            name="i-lucide-pencil"
-            :class="LABEL_ICON"
-          />Изменена
+        <dt :class="LABEL">Изменена
         </dt>
         <dd :class="VALUE">
           <span v-if="view.updated.day !== null">
@@ -208,11 +203,7 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
         v-if="view.staleAfter !== null"
         :class="ROW"
       >
-        <dt :class="LABEL">
-          <UIcon
-            name="i-lucide-calendar-clock"
-            :class="LABEL_ICON"
-          />Проверить до
+        <dt :class="LABEL">Проверить до
         </dt>
         <dd :class="VALUE">
           <time :datetime="new Date(view.staleAfter).toISOString().slice(0, 10)">{{ formatOkfDate(view.staleAfter) }}</time>
@@ -227,11 +218,7 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
         v-if="view.sources.length"
         :class="ROW"
       >
-        <dt :class="LABEL">
-          <UIcon
-            name="i-lucide-paperclip"
-            :class="LABEL_ICON"
-          />Источники
+        <dt :class="LABEL">Источники
         </dt>
         <dd :class="VALUE">
           <ul class="grid w-full gap-1">
@@ -269,11 +256,7 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
         v-if="view.tags.length"
         :class="ROW"
       >
-        <dt :class="LABEL">
-          <UIcon
-            name="i-lucide-tag"
-            :class="LABEL_ICON"
-          />Теги
+        <dt :class="LABEL">Теги
         </dt>
         <dd :class="[VALUE, 'text-default']">
           <span
@@ -291,11 +274,7 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
         v-if="view.groups.length"
         :class="ROW"
       >
-        <dt :class="LABEL">
-          <UIcon
-            name="i-lucide-users"
-            :class="LABEL_ICON"
-          />Участники
+        <dt :class="LABEL">Участники
         </dt>
         <dd :class="VALUE">
           <div class="grid w-full gap-1">
@@ -304,7 +283,7 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
               :key="group.kind"
               class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1"
             >
-              <span class="font-medium text-muted">{{ group.label }}:</span>
+              <span class="text-muted">{{ group.label }}:</span>
               <OkfActor
                 v-for="actor in group.actors"
                 :key="actor.id"
@@ -320,11 +299,7 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
         v-if="view.resource"
         :class="ROW"
       >
-        <dt :class="LABEL">
-          <UIcon
-            name="i-lucide-link"
-            :class="LABEL_ICON"
-          />Адрес
+        <dt :class="LABEL">Адрес
         </dt>
         <dd :class="VALUE">
           <code class="font-mono text-xs [overflow-wrap:anywhere]">{{ view.resource }}</code>
@@ -351,6 +326,8 @@ const { copy, copied, isSupported } = useClipboard({ copiedDuring: 1500 })
         >
           {{ copied ? 'YAML скопирован' : 'Копировать YAML' }}
         </Button>
+      </CollapsiblePanel>
+    </Collapsible>
       </CollapsiblePanel>
     </Collapsible>
   </section>

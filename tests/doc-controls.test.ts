@@ -87,8 +87,9 @@ test("an agent can pick the MCP scope and client", async () => {
     "Область видимости для агента",
     "ИИ-клиент или среда",
     "Скопировать конфигурацию",
-    "Закрыть",
   ]);
+  expect(screen.getByRole("dialog", { name: "Подключение к ИИ-агенту через MCP" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Закрыть" })).toBeTruthy();
 
   const result = await agent.act({
     steps: [

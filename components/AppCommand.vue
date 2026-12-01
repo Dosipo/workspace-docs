@@ -63,8 +63,8 @@ async function run(entry: CommandEntry, query: string) {
       openAssistant(query || undefined, Boolean(query));
       return;
     case "action:mcp":
-      await copy(`${window.location.origin}/mcp`);
-      toast.success("Адрес MCP скопирован", { description: `${window.location.origin}/mcp` });
+      await copy(`${window.location.origin}/api/mcp`);
+      toast.success("Адрес MCP скопирован", { description: `${window.location.origin}/api/mcp` });
       return;
     case "action:theme":
       colorMode.preference = colorMode.value === "dark" ? "light" : "dark";

@@ -1,13 +1,13 @@
 import type { UIMessage } from 'ai'
 import { DefaultChatTransport } from 'ai'
 import { useChat } from '@ai-sdk/vue'
+import { toast } from '@ui-sdk/vue/toast'
 import { createSharedComposable } from '@vueuse/core'
 import { nextTick, ref, watch } from 'vue'
 
 export const useAssistantChat = createSharedComposable((storedMessages: UIMessage[]) => {
   const { messages } = useAssistant()
   const config = useRuntimeConfig()
-  const toast = useToast()
   const input = ref('')
 
   let _skipSync = false
@@ -35,12 +35,7 @@ export const useAssistantChat = createSharedComposable((storedMessages: UIMessag
         }
       }
 
-      toast.add({
-        description: message,
-        icon: 'i-lucide-alert-circle',
-        color: 'error',
-        duration: 0,
-      })
+      toast.error(message, { duration: Infinity })
     },
     onFinish: () => {
       _skipSync = true

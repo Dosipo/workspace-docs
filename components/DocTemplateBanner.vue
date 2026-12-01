@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from '@ui-sdk/vue/toast'
 import { useClipboard } from '@vueuse/core'
 import { Button } from '@ui-sdk/vue/button'
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/vue/collapsible'
@@ -8,7 +9,6 @@ const props = defineProps<{
 }>()
 
 const { copy } = useClipboard()
-const toast = useToast()
 
 // Extract template metadata from frontmatter or page.meta
 const meta = computed(() => props.page?.meta || {})
@@ -72,19 +72,9 @@ async function copyTemplateMarkdown() {
       copied.value = false
     }, 2000)
 
-    toast.add({
-      title: 'Шаблон скопирован',
-      description: 'Разметка шаблона скопирована в буфер обмена',
-      icon: 'i-lucide-check',
-      color: 'neutral'
-    })
+    toast.success('Шаблон скопирован', { description: 'Разметка шаблона скопирована в буфер обмена' })
   } catch (err: any) {
-    toast.add({
-      title: 'Ошибка копирования',
-      description: 'Не удалось получить текст шаблона',
-      icon: 'i-lucide-alert-triangle',
-      color: 'error'
-    })
+    toast.error('Ошибка копирования', { description: 'Не удалось получить текст шаблона' })
   }
 }
 </script>

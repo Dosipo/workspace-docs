@@ -33,7 +33,6 @@ Object.assign(globalThis, {
   onMounted,
   ref,
   watch,
-  useToast: () => ({ add: vi.fn() }),
   $fetch: vi.fn(async () => "# Шаблон"),
 });
 
@@ -43,11 +42,6 @@ config.global.stubs = {
   NuxtLink: defineComponent({
     props: { to: { type: String, default: "" } },
     setup: (props, { slots }) => () => h("a", { href: props.to }, slots.default?.()),
-  }),
-  UModal: defineComponent({
-    props: { open: Boolean, title: String },
-    setup: (props, { slots }) => () =>
-      props.open ? h("div", { role: "dialog", "aria-label": props.title }, slots.content?.()) : null,
   }),
 };
 

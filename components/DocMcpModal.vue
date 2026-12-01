@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Button } from "@ui-sdk/vue/button";
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from "@ui-sdk/vue/dialog";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -166,12 +167,7 @@ async function copySnippet() {
 
 let returnFocusTo: HTMLElement | null = null;
 
-function restoreFocus(event: Event) {
-  if (!returnFocusTo?.isConnected) return;
-  event.preventDefault();
-  returnFocusTo.focus();
-  returnFocusTo = null;
-}
+const finalFocus = () => (returnFocusTo?.isConnected ? returnFocusTo : undefined);
 
 function openModal(returnTo?: HTMLElement | Event) {
   returnFocusTo = returnTo instanceof HTMLElement ? returnTo : null;
@@ -203,31 +199,25 @@ defineExpose({ open: openModal });
       </Button>
     </slot>
 
-    <UModal
-      v-model:open="isOpen"
-      :content="{ onCloseAutoFocus: restoreFocus }"
-      title="Подключение к ИИ-агенту через MCP"
-      :ui="{
-        overlay: 'fixed inset-0 bg-black/60 z-50',
-        content:
-          'sm:max-w-xl p-0 overflow-hidden rounded-xl border border-default bg-white dark:bg-[#161616] z-50',
-      }"
-    >
-      <template #content>
-        <div class="flex flex-col max-h-[85vh] bg-white dark:bg-[#161616] text-default">
+    <Dialog v-model:open="isOpen">
+      <DialogBackdrop class="fixed inset-0 z-50 bg-black/40 dark:bg-black/60" />
+      <DialogContent
+        :final-focus="finalFocus"
+        class="fixed top-[8vh] left-1/2 z-50 w-[min(36rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-default bg-default p-0 shadow-lg"
+      >
+        <div class="flex flex-col max-h-[85vh] bg-default text-default">
           <div
             class="flex items-center justify-between p-4 border-b border-default bg-muted/15 shrink-0"
           >
-            <h2 class="text-sm font-medium text-highlighted">
+            <DialogTitle class="text-sm text-highlighted">
               Подключение к ИИ-агенту через MCP
-            </h2>
-            <Button
+            </DialogTitle>
+            <DialogClose
               aria-label="Закрыть"
               class="rounded p-1 text-muted hover:text-highlighted hover:bg-elevated cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
-              @click="isOpen = false"
             >
               <UIcon name="i-lucide-x" class="size-4" aria-hidden="true" />
-            </Button>
+            </DialogClose>
           </div>
 
           <div class="overflow-y-auto p-5 space-y-5 flex-1 overscroll-contain">
@@ -302,7 +292,7 @@ defineExpose({ open: openModal });
             </div>
           </div>
         </div>
-      </template>
-    </UModal>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

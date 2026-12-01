@@ -81,20 +81,11 @@ defineOgImage("Docs", {
   description: formatOgDescription(title, description),
 });
 
-const github = computed(() => (appConfig.github ? appConfig.github : null));
+const repo = computed(() => appConfig.repo as { url: string; branch: string } | undefined);
 
 const editLink = computed(() => {
-  if (!github.value) return;
-  return [
-    github.value.url,
-    "edit",
-    github.value.branch,
-    github.value.rootDir,
-    "content",
-    `${page.value?.stem}.${page.value?.extension}`,
-  ]
-    .filter(Boolean)
-    .join("/");
+  if (!repo.value || !page.value?.stem) return;
+  return `${repo.value.url}/-/edit/${repo.value.branch}/content/${page.value.stem}.${page.value.extension}`;
 });
 </script>
 
@@ -182,33 +173,21 @@ const editLink = computed(() => {
 
           <OkfMetadata :page="page" />
 
-          <USeparator v-if="github">
-            <div class="flex items-center gap-2 text-sm text-muted">
-              <UButton
-                variant="link"
-                color="neutral"
-                :to="editLink"
-                target="_blank"
-                icon="i-lucide-pen"
-                :ui="{ leadingIcon: 'size-4' }"
-              >
-                Предложить правку
-              </UButton>
-              <template v-if="github?.url">
-                <span>или</span>
-                <UButton
-                  variant="link"
-                  color="neutral"
-                  :to="`${github.url}/issues/new/choose`"
-                  target="_blank"
-                  icon="i-lucide-alert-circle"
-                  :ui="{ leadingIcon: 'size-4' }"
-                >
-                  Сообщить о проблеме
-                </UButton>
-              </template>
-            </div>
-          </USeparator>
+          <p v-if="repo" class="not-prose mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+            <a
+              v-if="editLink"
+              :href="editLink"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline decoration-accented underline-offset-4 hover:text-highlighted hover:decoration-current"
+            >Предложить правку в GitLab</a>
+            <a
+              :href="`${repo.url}/-/issues/new`"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline decoration-accented underline-offset-4 hover:text-highlighted hover:decoration-current"
+            >Сообщить о проблеме</a>
+          </p>
 
           <LazyUContentSurround :surround="surround" hydrate-on-visible />
         </UPageBody>

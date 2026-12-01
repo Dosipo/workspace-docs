@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from "@ui-sdk/vue/toast";
 import { useClipboard } from "@vueuse/core";
 import {
   Menu,
@@ -19,7 +20,6 @@ const props = defineProps<{
 
 const { current } = useSpaces();
 const { copy } = useClipboard();
-const toast = useToast();
 
 const loadingCopy = ref(false);
 
@@ -53,20 +53,11 @@ async function handleCopyMarkdown() {
 
     await copy(markdown);
 
-    toast.add({
-      title: "Markdown скопирован",
-      description: "Текст страницы сохранен в буфер обмена",
-      icon: "i-lucide-check",
-      color: "neutral",
-    });
+    toast.success("Markdown скопирован", { description: "Текст страницы сохранён в буфер обмена" });
   } catch (err: any) {
     console.error("Failed to copy markdown:", err);
-    toast.add({
-      title: "Не удалось скопировать",
-      description:
-        err?.data?.statusMessage || "Доступ ограничен политикой безопасности",
-      icon: "i-lucide-alert-triangle",
-      color: "error",
+    toast.error("Не удалось скопировать", {
+      description: err?.data?.statusMessage || "Доступ ограничен политикой безопасности",
     });
   } finally {
     loadingCopy.value = false;
