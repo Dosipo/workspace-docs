@@ -163,13 +163,17 @@ export const SPACES: Space[] = [
     icon: 'i-lucide-users',
     access: { class: 'internal', groups: ['all'] },
   }),
-  soon('research', {
+  {
+    id: 'research',
     label: 'Рынок и аналитика',
     cluster: 'Корпоративное и стандарты',
-    description: 'Цены на металлы, отраслевые обзоры, дайджесты рынков',
+    description: 'Дайджесты рынка, исследования, доклады с конференций и кейсы',
+    status: 'active',
     icon: 'i-lucide-line-chart',
     access: { class: 'internal', groups: ['all'] },
-  }),
+    paths: ['/rynok'],
+    to: '/rynok',
+  },
 ]
 
 export const isWithin = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
